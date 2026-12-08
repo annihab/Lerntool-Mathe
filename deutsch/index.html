@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialekte und Sprachvarietäten üben</title>
+<meta name="claude:search" content="Übungstool für Deutsch in der Oberstufe zu Dialekten und Sprachvarietäten. Man beantwortet zufällige Aufgaben zu Varietäten, zweiter Lautverschiebung, Dialekträumen und Isoglossen, Dialektbeispielen, Funktion, Bewertung und Dialektschwund und bekommt bei Fehlern eine Erklärung. Liniertes Heft mit Merkzettel und Schema der Benrather und Speyerer Linie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap">
+<style>
+/* VOICE: geduldige Nachhilfe, ermutigend, klar
+   IDEA: eine linierte Deutschheft-Seite, korrigiert mit Rot- und Grünstift
+   PICTURE: Schema der Dialektlinien von Nord nach Süd, mit NRW mittendrin
+   COLOUR and TYPE: Papierweiß, Tintengrün-blau, Rotstift, grüner Haken; Patrick Hand + Atkinson Hyperlegible
+   LAYOUT: Aufgabe links, Merkzettel rechts; unter 760px untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1615);--paper:light-dark(#fff,#142120);--grid:light-dark(#dfe9ee,#1a2a2a);--ink:light-dark(#152a2a,#e5efee);--soft:light-dark(#53666a,#a2b5b5);--pen:light-dark(#0f6a73,#6fd0d8);--band:light-dark(#0d4f57,#0b3a40);--red:light-dark(#c4251f,#ff8f86);--redbg:light-dark(#fdeeed,#3a1d1f);--ok:light-dark(#1c7c44,#72dc9b);--okbg:light-dark(#e8f6ed,#14301f);--line:light-dark(#cbdadc,#2a3d3e);--warnbg:light-dark(#fff6dc,#33290f);--z1:light-dark(#e6f0f8,#16283a);--z2:light-dark(#eef5e6,#1c2c17);--z3:light-dark(#fbf0e4,#33261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(34px,5vw,52px)/1.05 "Patrick Hand",cursive;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.88}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.chip b{font-size:20px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.topics button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+.topics button[aria-pressed=true]{background:#fff;color:#0d4f57;border-color:#fff}
+main{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sheet,.figbox{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.6vw,30px);box-shadow:0 2px 0 var(--line)}
+.meta{color:var(--soft);font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.task{font-size:19px;margin:10px 0 18px}
+.q{display:block;margin:10px 0;padding:12px 16px;border-left:4px solid var(--pen);background:var(--bg);border-radius:0 10px 10px 0;font-size:20px;font-style:italic}
+.w{font-weight:700;color:var(--pen)}
+.fld{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.fld input{font:inherit;font-size:20px;width:12em;max-width:100%;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.fld input:focus,.ch input:focus-visible+span,button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.fld input.bad{border-color:var(--red);background:var(--redbg)}.fld input.good{border-color:var(--ok);background:var(--okbg)}
+fieldset.ch{border:0;padding:0;margin:10px 0;display:grid;gap:8px}
+.ch label{display:block;position:relative}
+.ch input{position:absolute;opacity:0}
+.ch span{display:block;min-height:48px;padding:10px 16px;border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.ch input:checked+span{border-color:var(--pen);background:var(--pen);color:var(--paper)}
+.ch span.good{border-color:var(--ok)!important;background:var(--okbg)!important;color:var(--ink)!important}
+.ch span.bad{border-color:var(--red)!important;background:var(--redbg)!important;color:var(--ink)!important}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btns button{font:inherit;font-weight:700;min-height:48px;padding:8px 20px;border-radius:10px;cursor:pointer;border:2px solid var(--pen);background:transparent;color:var(--pen)}
+.btns button.main{background:var(--pen);color:var(--paper)}
+.hint{display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--warnbg)}
+.hint.on{display:block}
+.fb:empty{display:none}
+.fb{margin-top:18px;padding:16px 18px;border-radius:12px;border-left:6px solid}
+.fb.bad{background:var(--redbg);border-color:var(--red)}.fb.good{background:var(--okbg);border-color:var(--ok)}.fb.warn{background:var(--warnbg);border-color:#d9a400}
+.fb h3{font:400 28px/1.1 "Patrick Hand",cursive;margin:0 0 6px}
+.fb.bad h3{color:var(--red)}.fb.good h3{color:var(--ok)}
+.fb p{margin:6px 0}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:32px}
+.figbox h2{font:400 28px/1.1 "Patrick Hand",cursive;margin:0 0 8px}
+.memo{font-size:16px}.memo p{margin:6px 0}.memo ul{margin:6px 0;padding-left:20px}.memo li{margin:4px 0}
+.memo table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}.memo td,.memo th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.schema{width:100%;height:auto;display:block;margin:4px 0 6px}
+.schema text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--ink)}
+.schema .z{stroke:none}.schema .z1{fill:var(--z1)}.schema .z2{fill:var(--z2)}.schema .z3{fill:var(--z3)}
+.schema .hi{stroke:var(--pen);stroke-width:4;fill:none}
+.schema .ln{stroke:var(--red);stroke-width:2.5}.schema .ln.thin{stroke-width:1.5;stroke-dasharray:6 4}
+.schema .lt{fill:var(--red);font-weight:700;font-size:14px}
+.schema .zn{font-weight:700;font-size:17px}.schema .sm{font-size:13.5px;fill:var(--soft)}
+.schema .nrw{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.cap{color:var(--soft);font-size:14px;margin:0 0 10px}
+.stats h2{font:400 32px/1.1 "Patrick Hand",cursive;margin:0 0 12px}
+.rows{display:grid;gap:10px;max-width:760px}
+.row{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.bar{height:14px;border-radius:7px;background:var(--grid);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.lo{background:var(--red)}.bar i.mid{background:#d9a400}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.note{color:var(--soft);font-size:15px;max-width:70ch;margin-top:20px}
+.reset{font:inherit;font-size:15px;background:none;border:0;color:var(--pen);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 5em}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Dialekte und Sprachvarietäten üben</h1>
+      <p>Deutsch, Q-Phase Grundkurs NRW. Immer neue Aufgaben, und bei jedem Fehler erfährst du, warum.</p>
+    </div>
+    <div class="score" aria-live="polite">
+      <span class="chip">Richtig: <b id="sOk">0</b> von <b id="sN">0</b></span>
+      <span class="chip">Serie: <b id="sSt">0</b></span>
+    </div>
+  </div>
+  <div class="wrap topics" id="topics" aria-label="Themen auswählen"></div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="sheet" aria-labelledby="tname">
+      <div class="meta"><span id="tname">Aufgabe</span><span id="tnr"></span></div>
+      <div class="task" id="ttext"></div>
+      <form id="form" autocomplete="off">
+        <div id="fields"></div>
+        <div class="btns">
+          <button type="submit" class="main" id="go">Prüfen</button>
+          <button type="button" id="hintBtn">Tipp</button>
+          <button type="button" id="next">Neue Aufgabe</button>
+        </div>
+      </form>
+      <div class="hint" id="hint"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+    </section>
+    <section class="figbox" aria-labelledby="mt">
+      <h2 id="mt">Merkzettel</h2>
+      <div class="memo" id="memo"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band stats">
+  <div class="wrap">
+    <h2>Wo hakt es noch?</h2>
+    <div class="rows" id="rows"></div>
+    <button class="reset" id="reset" type="button">Statistik zurücksetzen</button>
+    <p class="note">Inhalte nach dem Kernlehrplan Deutsch NRW (Inhaltsfeld Sprache: Sprachvarietäten und ihre gesellschaftliche Bedeutung). Themen lassen sich oben an- und ausschalten. Dein Fortschritt bleibt auf diesem Gerät gespeichert. Die Dialektkarte rechts ist ein vereinfachtes Schema, keine genaue Landkarte.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return JSON.parse(localStorage.getItem('dial-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('dial-'+k,JSON.stringify(v))}catch(e){}}};
+const Q=s=>`<span class="q">${s}</span>`;
+
+const TOPICS=[
+ {id:'begr',name:'Varietäten unterscheiden'},
+ {id:'lv',name:'Zweite Lautverschiebung: Wörter'},
+ {id:'lvr',name:'Lautverschiebung: Regeln'},
+ {id:'raum',name:'Dialekträume und Isoglossen'},
+ {id:'zu',name:'Dialektbeispiele zuordnen'},
+ {id:'funk',name:'Funktion und Bewertung'},
+ {id:'wandel',name:'Dialektschwund und Wandel'},
+ {id:'rf',name:'Richtig oder falsch?'}];
+
+/* ---------- Begriffe ---------- */
+const TERM={
+ 'Standardsprache':'Die Standardsprache ist überregional gültig und in Wörterbüchern und Grammatiken festgelegt (kodifiziert). Man nutzt sie in Schule, Medien und Behörden.',
+ 'Dialekt':'Ein Dialekt (eine Mundart) ist regional eng begrenzt, wird vor allem gesprochen und hat eigene Laute, Wörter und grammatische Formen. Er ist nicht kodifiziert.',
+ 'Regiolekt':'Ein Regiolekt (regionale Umgangssprache) liegt zwischen Dialekt und Standard: Man versteht ihn überall, hört aber die Herkunft, z. B. an „dat“ und „wat“ im Rheinland oder Ruhrgebiet.',
+ 'Soziolekt':'Ein Soziolekt hängt an einer sozialen Gruppe (Alter, Beruf, Schicht, Szene), nicht an einer Region. Jugendsprache ist ein Soziolekt.',
+ 'Ethnolekt':'Ein (Multi-)Ethnolekt entsteht in mehrsprachigen Wohnvierteln, z. B. Kiezdeutsch. Typisch sind etwa Sätze ohne Artikel und Präposition („Ich geh Kino“).',
+ 'Idiolekt':'Ein Idiolekt ist die ganz persönliche Sprechweise eines einzelnen Menschen.',
+ 'Fachsprache':'Eine Fachsprache enthält genaue Begriffe für ein Sachgebiet (Medizin, Jura, Technik) und dient der präzisen Verständigung unter Fachleuten.'};
+const BEGR=[
+ {q:'überregional gültig, in Duden und Grammatiken festgelegt, wird in Schule, Nachrichten und Behörden verwendet',a:'Standardsprache',def:1},
+ {q:'regional eng begrenzt, vor allem gesprochen, mit eigenen Lauten, Wörtern und Formen, nicht kodifiziert',a:'Dialekt',def:1,not:['Regiolekt']},
+ {q:'liegt zwischen Mundart und Standard: man versteht sie überall, hört aber, aus welcher Gegend jemand kommt',a:'Regiolekt',def:1,not:['Dialekt']},
+ {q:'Sprache einer sozialen Gruppe, z. B. einer Altersgruppe, Szene oder Schicht',a:'Soziolekt',def:1,not:['Fachsprache','Ethnolekt']},
+ {q:'persönliche Sprechweise eines einzelnen Menschen mit Lieblingswörtern und Eigenheiten',a:'Idiolekt',def:1},
+ {q:'in mehrsprachigen Stadtvierteln entstanden, von Jugendlichen unterschiedlicher Herkunftssprachen gemeinsam gesprochen',a:'Ethnolekt',def:1,not:['Soziolekt']},
+ {q:'genaue Begriffe für ein Sachgebiet, damit sich Fachleute eindeutig verständigen',a:'Fachsprache',def:1,not:['Soziolekt']},
+ {q:'Eine Nachrichtensprecherin liest in der Tagesschau die Meldungen vor.',a:'Standardsprache'},
+ {q:'Ein Bauer im Münsterland: „Ik weet dat nich, wat de Mann will.“',a:'Dialekt',not:['Regiolekt'],ex:'„ik“, „weet“, „dat“, „wat“: unverschobene Laute und eigene Wörter. Das ist westfälisches Platt, also ein Dialekt.'},
+ {q:'Ein Mann aus Bochum: „Hömma, wat is dat denn? Komm ma bei mich bei.“ Mit Fremden spricht er fast Standard.',a:'Regiolekt',not:['Dialekt'],ex:'Ruhrdeutsch gilt als Regiolekt: Es entstand mit der Industrialisierung aus vielen Zuwanderersprachen und Platt-Resten, ist aber überregional gut verständlich.'},
+ {q:'Eine Kölnerin im Büro: „Dat machen wir morgen, ne? Ich bin grad am Telefonieren.“',a:'Regiolekt',not:['Dialekt'],ex:'Sie spricht fast Standard, aber mit rheinischen Merkmalen („dat“, „ne?“, die Verlaufsform „am Telefonieren“). Echtes Kölsch klänge so: „Dat maache mer morje.“'},
+ {q:'Zwei Freundinnen: „Digga, das war komplett cringe, ich schwöre.“',a:'Soziolekt',not:['Ethnolekt','Idiolekt'],ex:'Jugendsprache ist an eine Altersgruppe gebunden, also ein Soziolekt.'},
+ {q:'Eine Ärztin zum Kollegen: „Verdacht auf akute Appendizitis, bitte Sonografie anordnen.“',a:'Fachsprache',not:['Soziolekt']},
+ {q:'Jugendliche in Duisburg-Marxloh: „Lassma Kino gehen, ich hab Ticket.“',a:'Ethnolekt',not:['Soziolekt'],ex:'Wegfall von Artikel und Präposition („Kino gehen“) und „lassma“ sind typisch für Multiethnolekte wie Kiezdeutsch.'},
+ {q:'Dein Freund beginnt fast jeden Satz mit „Also pass auf“ und sagt ständig „quasi“.',a:'Idiolekt'},
+ {q:'Ein Kölner Karnevalslied: „Mer losse d’r Dom en Kölle.“',a:'Dialekt',not:['Regiolekt'],ex:'Das ist Kölsch, ein ripuarischer Dialekt, mit eigenen Wortformen („mer“, „losse“, „Kölle“).'},
+ {q:'Bei einem Bewerbungsgespräch achtet ein Bayer darauf, dass man seine Herkunft nicht heraushört.',a:'Standardsprache'}];
+
+/* ---------- Lautverschiebung ---------- */
+// p: Stellung; r: Ergebnis-Typ A=Affrikate, F=Frikativ, M=Medienverschiebung d->t
+const LV=[
+ {nd:'Appel',hd:'Apfel',en:'apple',lt:'pp → pf',p:'Doppelkonsonant (pp)',r:'A',w:['affel'],ws:'Nach einem Vokal wird p zwar zu f, aber hier steht ein <b>doppeltes</b> pp. Doppelkonsonanten werden zur Affrikate pf: Apfel.'},
+ {nd:'Pund',hd:'Pfund',en:'pound',lt:'p → pf',p:'Wortanfang',r:'A',w:['fund'],ws:'Am Wortanfang wird p zur Affrikate <b>pf</b>, nicht zu f: Pfund.'},
+ {nd:'Perd',hd:'Pferd',en:'—',lt:'p → pf',p:'Wortanfang',r:'A',w:['ferd'],ws:'Am Wortanfang wird p zur Affrikate <b>pf</b>: Pferd.'},
+ {nd:'Plant',hd:'Pflanze',en:'plant',lt:'p → pf, nt → nz',p:'Wortanfang und nach n',r:'A',w:['planze','pflant'],ws:'Hier verschieben sich zwei Laute: p am Anfang wird pf, t nach n wird z: Pflanze.'},
+ {nd:'Schipp',hd:'Schiff',en:'ship',lt:'p → ff',p:'nach Vokal',r:'F',w:['schipf'],ws:'Nach einem Vokal wird p zum Reibelaut <b>ff</b>, nicht zu pf: Schiff.'},
+ {nd:'slapen',hd:'schlafen',en:'sleep',lt:'p → f',p:'nach Vokal',r:'F',w:['schlapfen','slafen'],ws:'Nach einem Vokal wird p zu f. Außerdem wurde sl zu schl (eine spätere, eigene Entwicklung): schlafen.'},
+ {nd:'open',hd:'offen',en:'open',lt:'p → ff',p:'nach Vokal',r:'F',w:['opfen'],ws:'Nach einem Vokal wird p zu <b>ff</b>: offen.'},
+ {nd:'Water',hd:'Wasser',en:'water',lt:'t → ss',p:'nach Vokal',r:'F',w:['watzer','wazer'],ws:'Nach einem Vokal wird t zum Reibelaut <b>ss</b>, nicht zu z: Wasser.'},
+ {nd:'eten',hd:'essen',en:'eat',lt:'t → ss',p:'nach Vokal',r:'F',w:['etzen'],ws:'Nach einem Vokal wird t zu <b>ss</b>: essen.'},
+ {nd:'dat',hd:'das',en:'that',lt:'t → s',p:'nach Vokal (Wortende)',r:'F',w:['datz','daz'],ws:'Nach einem Vokal wird t zu s: das. (Das d am Anfang bleibt in diesem Wort.)'},
+ {nd:'wat',hd:'was',en:'what',lt:'t → s',p:'nach Vokal (Wortende)',r:'F',w:['watz'],ws:'Nach einem Vokal wird t zu s: was.'},
+ {nd:'Tung',hd:'Zunge',en:'tongue',lt:'t → z',p:'Wortanfang',r:'A',w:['sunge','tunge'],ws:'Am Wortanfang wird t zur Affrikate <b>z</b> (gesprochen ts): Zunge.'},
+ {nd:'twee',hd:'zwei',en:'two',lt:'t → z',p:'Wortanfang',r:'A',w:['swei','zwee'],ws:'Am Wortanfang wird t zu <b>z</b> (ts). Dazu kam später ee → ei: zwei.'},
+ {nd:'Tied',hd:'Zeit',en:'tide (alt: Zeit)',lt:'t → z',p:'Wortanfang',r:'A',w:['seit','teit'],ws:'Am Wortanfang wird t zu <b>z</b> (ts), außerdem wurde langes i zu ei (eine spätere Entwicklung): Zeit.'},
+ {nd:'Holt',hd:'Holz',en:'holt (alt: Wäldchen)',lt:'t → z',p:'nach Konsonant (l)',r:'A',w:['hols','holss'],ws:'Nach einem Konsonanten (hier l) wird t zur Affrikate <b>z</b>: Holz.'},
+ {nd:'Katt',hd:'Katze',en:'cat',lt:'tt → tz',p:'Doppelkonsonant (tt)',r:'A',w:['kasse','kass'],ws:'Ein doppeltes tt wird zur Affrikate <b>tz</b>, nicht zu ss: Katze.'},
+ {nd:'sitten',hd:'sitzen',en:'sit',lt:'tt → tz',p:'Doppelkonsonant (tt)',r:'A',w:['sissen'],ws:'Doppeltes tt wird zu <b>tz</b>: sitzen.'},
+ {nd:'maken',hd:'machen',en:'make',lt:'k → ch',p:'nach Vokal',r:'F',w:['makchen','mahen'],ws:'Nach einem Vokal wird k zum Reibelaut <b>ch</b>: machen.'},
+ {nd:'ik',hd:'ich',en:'I (alt: ic)',lt:'k → ch',p:'nach Vokal',r:'F',w:['ikch'],ws:'Nach einem Vokal wird k zu <b>ch</b>: ich.'},
+ {nd:'Book',hd:'Buch',en:'book',lt:'k → ch',p:'nach Vokal',r:'F',w:['bok','buk'],ws:'Nach einem Vokal wird k zu <b>ch</b>: Buch.'},
+ {nd:'ook',hd:'auch',en:'—',lt:'k → ch',p:'nach Vokal',r:'F',w:['auk'],ws:'Nach einem Vokal wird k zu <b>ch</b>: auch.'},
+ {nd:'Dag',hd:'Tag',en:'day',lt:'d → t',p:'Wortanfang',r:'M',w:['dag'],ws:'Auch d gehört zur Lautverschiebung: d wird zu <b>t</b>: Tag.'},
+ {nd:'Dochter',hd:'Tochter',en:'daughter',lt:'d → t',p:'Wortanfang',r:'M',w:['dochter'],ws:'Hier wird d zu <b>t</b>: Tochter.'}];
+const RT={A:'Affrikate (pf, tz/z): am Wortanfang, nach Konsonant oder bei Doppelkonsonant',F:'Reibelaut (ff/f, ss/s, ch): nach einem Vokal',M:'Verschiebung von d zu t'};
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?]$/,'');
+
+/* ---------- Regeln (MC) ---------- */
+const LVR=[
+ {q:'Wann fand die zweite (hochdeutsche) Lautverschiebung ungefähr statt?',a:'etwa zwischen 500 und 800 n. Chr.',o:['etwa 1500 v. Chr.','im 16. Jahrhundert, zur Zeit Luthers','im 19. Jahrhundert, mit der Einführung der Schulpflicht'],ex:'Die zweite Lautverschiebung begann im Süden etwa im 6. Jahrhundert und breitete sich bis etwa 800 nach Norden aus. Die <i>erste</i> Lautverschiebung (germanisch) liegt viel früher. Luther hat die Standardsprache geprägt, aber nicht die Laute verschoben.'},
+ {q:'Warum heißt es „Apfel“, aber „schlafen“, obwohl beide Male ein niederdeutsches p verschoben wurde?',a:'Doppel-p (pp) wird zu pf, p nach Vokal wird zu f',o:['Das ist Zufall, es gibt keine Regel','Das f in „schlafen“ kommt aus dem Englischen','Am Wortende wird p immer zu pf'],ex:'Die Stellung im Wort entscheidet: Am Wortanfang, nach Konsonant oder als Doppelkonsonant entsteht die Affrikate (pf, tz). Nach einem Vokal entsteht ein Reibelaut (f/ff, s/ss, ch).'},
+ {q:'Welches Wortpaar zeigt die Verschiebung von t zu einer <b>Affrikate</b>?',a:'Tung → Zunge',o:['Water → Wasser','maken → machen','Schipp → Schiff'],ex:'Am Wortanfang wird t zu z (gesprochen ts), einer Affrikate. Water → Wasser ist dagegen ein Reibelaut (t nach Vokal).'},
+ {q:'Welches Wortpaar zeigt die Verschiebung von k zu ch?',a:'maken → machen',o:['Katt → Katze','Kind → Kind','Appel → Apfel'],ex:'k nach einem Vokal wird zum Reibelaut ch: maken → machen, ik → ich, Book → Buch.'},
+ {q:'Warum heißt es im Standarddeutschen „Kind“ und nicht „Chind“?',a:'k am Wortanfang wurde nur ganz im Süden verschoben, z. B. im Schweizerdeutschen',o:['k wurde nie verschoben, nirgendwo','„Chind“ ist ein Rechtschreibfehler','Weil k nach Vokal steht'],ex:'Die Verschiebung von anlautendem k zu ch ist nur im Hochalemannischen (z. B. Schweiz: „Chind“, „Chuchichäschtli“) und in Teilen des Südbairischen durchgedrungen. Je weiter nach Norden, desto weniger Laute wurden verschoben.'},
+ {q:'Warum ähneln englische Wörter wie <i>water, apple, make</i> dem Plattdeutschen?',a:'Englisch und Niederdeutsch haben die zweite Lautverschiebung nicht mitgemacht',o:['Plattdeutsch hat die Wörter aus dem Englischen entlehnt','Englisch hat die Lautverschiebung besonders stark durchgeführt','Das ist Zufall'],ex:'Englisch und Niederdeutsch stammen beide aus dem Westgermanischen und haben die Verschiebung nicht mitgemacht. Deshalb gilt: water/Water – Wasser, apple/Appel – Apfel.'},
+ {q:'Was ist eine <b>Affrikate</b>?',a:'ein Verschlusslaut mit direkt folgendem Reibelaut, z. B. pf oder ts (z)',o:['ein langer Vokal','ein Reibelaut wie f oder ch allein','eine Silbe ohne Vokal'],ex:'Bei einer Affrikate wird erst der Mund verschlossen (p, t) und dann sofort gerieben (f, s): pf, ts. Reibelaute allein (f, s, ch) heißen Frikative.'},
+ {q:'Welche Konsonanten wurden in der zweiten Lautverschiebung vor allem verschoben?',a:'p, t, k (und teilweise d)',o:['a, e, i','b, g, h','m, n, l'],ex:'Verschoben wurden die stimmlosen Verschlusslaute p, t, k. Dazu kommt d → t (Dag → Tag). Vokale (a, e, i) sind keine Konsonanten.'},
+ {q:'Was bedeutet „hoch“ im Fachbegriff „Hochdeutsch“ ursprünglich?',a:'geografisch: die höher gelegenen Gebiete im Süden (Mittelgebirge, Alpen)',o:['besonders gebildetes, richtiges Deutsch','die Sprache des Hochadels','laut und deutlich gesprochen'],ex:'„Hochdeutsch“ meint sprachwissenschaftlich die mittel- und oberdeutschen Dialekte, die die Lautverschiebung (teilweise) mitgemacht haben. „Niederdeutsch“ ist das flache Norddeutschland. Eine Wertung steckt nicht darin.'},
+ {q:'Ein Wort aus Ruhrgebiet oder Rheinland: „dat“ und „wat“. Was zeigt das?',a:'Hier ist t unverschoben geblieben, ein Rest des Niederdeutschen bzw. Westmitteldeutschen',o:['Das ist ein Fehler der Sprecher','Das t wurde zu z verschoben','Das kommt aus dem Polnischen der Zuwanderer'],ex:'In „dat/wat“ ist t nicht zu s verschoben. Diese Formen leben in Ruhrdeutsch und im Rheinischen weiter, weil die alten Dialekte dort die Verschiebung (bei diesen Wörtern) nicht mitgemacht haben.'}];
+
+/* ---------- Räume ---------- */
+const ZN=['Niederdeutsch','Mitteldeutsch','Oberdeutsch'];
+const ZWHY={Niederdeutsch:'Niederdeutsch liegt nördlich der Benrather Linie (maken/machen): keine zweite Lautverschiebung.',Mitteldeutsch:'Mitteldeutsch liegt zwischen Benrather und Speyerer Linie: teilweise verschoben (machen, aber Appel/Pund).',Oberdeutsch:'Oberdeutsch liegt südlich der Speyerer Linie (Appel/Apfel): am stärksten verschoben.'};
+const ORT=[
+ {o:'Hamburg (Hamburger Platt)',z:0},{o:'Münster (Westfälisches Platt)',z:0},{o:'Bielefeld (Ostwestfälisch)',z:0},{o:'Kiel (Holsteinisch)',z:0},{o:'Bremen',z:0},{o:'Essen im Ruhrgebiet (alter Dialekt: Westfälisch/Niederfränkisch)',z:0},
+ {o:'Köln (Kölsch, Ripuarisch)',z:1},{o:'Aachen (Öcher Platt, Ripuarisch)',z:1},{o:'Bonn (Ripuarisch)',z:1},{o:'Trier (Moselfränkisch)',z:1},{o:'Frankfurt (Hessisch)',z:1},{o:'Leipzig (Obersächsisch)',z:1},{o:'Erfurt (Thüringisch)',z:1},{o:'Siegen (Siegerländisch, Moselfränkisch)',z:1},
+ {o:'München (Bairisch)',z:2},{o:'Stuttgart (Schwäbisch)',z:2},{o:'Zürich (Schweizerdeutsch, Alemannisch)',z:2},{o:'Wien (Bairisch)',z:2},{o:'Freiburg (Alemannisch)',z:2},{o:'Nürnberg (Ostfränkisch)',z:2}];
+const RAUM=[
+ {q:'Welche Isoglosse trennt <i>maken</i> und <i>machen</i>?',a:'Benrather Linie',o:['Speyerer Linie','Uerdinger Linie','Weißwurstäquator'],ex:'Die Benrather Linie (benannt nach Düsseldorf-Benrath) trennt maken/machen und damit Niederdeutsch von Mitteldeutsch. Sie läuft quer durch NRW.',why:{'Speyerer Linie':'Die Speyerer Linie trennt Appel/Apfel (Mittel- von Oberdeutsch).','Uerdinger Linie':'Die Uerdinger Linie trennt ik/ich, nicht maken/machen.','Weißwurstäquator':'Der „Weißwurstäquator“ ist ein Scherzbegriff für die Grenze zu Bayern, keine Isoglosse.'},z:'b'},
+ {q:'Welche Isoglosse trennt <i>ik</i> und <i>ich</i>?',a:'Uerdinger Linie',o:['Benrather Linie','Speyerer Linie','Mainlinie'],ex:'Die Uerdinger Linie (nach Krefeld-Uerdingen) trennt ik/ich. Sie liegt am Niederrhein etwas nördlich der Benrather Linie.',why:{'Benrather Linie':'Die Benrather Linie trennt maken/machen.','Speyerer Linie':'Die Speyerer Linie trennt Appel/Apfel.'},z:'u'},
+ {q:'Welche Isoglosse trennt <i>Appel</i> und <i>Apfel</i>?',a:'Speyerer Linie',o:['Benrather Linie','Uerdinger Linie','Ruhrlinie'],ex:'Die Speyerer Linie trennt Appel/Apfel und damit Mitteldeutsch von Oberdeutsch.',why:{'Benrather Linie':'Die Benrather Linie trennt maken/machen (Nieder- von Mitteldeutsch).','Uerdinger Linie':'Die Uerdinger Linie trennt ik/ich.','Ruhrlinie':'Eine „Ruhrlinie“ gibt es als Isoglosse nicht.'},z:'s'},
+ {q:'Was ist eine <b>Isoglosse</b>?',a:'eine Linie auf einer Sprachkarte, die Gebiete mit unterschiedlichen Formen eines sprachlichen Merkmals trennt',o:['eine Staatsgrenze, an der die Sprache wechselt','ein Wort, das in allen Dialekten gleich ist','die Grenze zwischen zwei Bundesländern'],ex:'Isoglossen trennen z. B. maken/machen. Sie folgen oft alten Territorialgrenzen, aber nicht heutigen Staats- oder Ländergrenzen.'},
+ {q:'Welcher Dialektraum hat die zweite Lautverschiebung am vollständigsten durchgeführt?',a:'Oberdeutsch',o:['Niederdeutsch','Mitteldeutsch','alle gleich stark'],ex:ZWHY.Oberdeutsch+' Die Verschiebung kam aus dem Süden und wurde nach Norden immer schwächer.',z:2},
+ {q:'Welcher Dialektraum hat die zweite Lautverschiebung gar nicht mitgemacht?',a:'Niederdeutsch',o:['Mitteldeutsch','Oberdeutsch','Bairisch'],ex:ZWHY.Niederdeutsch,z:0},
+ {q:'Was meint man mit dem <b>Rheinischen Fächer</b>?',a:'Im Rheinland laufen die Isoglossen der einzelnen Wörter auseinander wie ein Fächer',o:['eine Karnevalstradition in Köln','die Mündung des Rheins in die Nordsee','eine Grenze zwischen Kölsch und Düsseldorfer Platt aus dem Mittelalter'],ex:'Die Lautverschiebung drang Wort für Wort verschieden weit nach Norden vor. Im Rheinland liegen die Linien (ik/ich, maken/machen, dorp/dorf, dat/das, Appel/Apfel) deshalb fächerförmig hintereinander.'},
+ {q:'Warum ist NRW für das Thema Dialekte besonders interessant?',a:'Die Benrather Linie läuft mitten durch NRW: Im Norden wird Niederdeutsch, im Süden Mitteldeutsch (z. B. Kölsch) gesprochen',o:['In NRW spricht man das reinste Hochdeutsch','NRW hat keinen eigenen Dialekt','In NRW wird nur Ruhrdeutsch gesprochen'],ex:'Westfälisch und Niederrheinisch (nördlich) gehören zum Niederdeutschen, Ripuarisch (Köln, Aachen, Bonn) und Moselfränkisch (Siegerland) zum Mitteldeutschen.'}];
+
+/* ---------- Zuordnen ---------- */
+const DIA=['Westfälisches Platt','Ruhrdeutsch','Kölsch','Berlinisch','Sächsisch','Hessisch','Schwäbisch','Bairisch','Schweizerdeutsch'];
+const DWHY={
+ 'Westfälisches Platt':'Westfälisches Platt ist Niederdeutsch: unverschobene Laute wie „ik“, „dat“, „maken“.',
+ 'Ruhrdeutsch':'Ruhrdeutsch erkennst du an „wat/dat“, „hömma“, „bei“ statt „zu“ („Komm bei mich bei“) und an verschluckten Endungen („ma“ statt „mal“).',
+ 'Kölsch':'Kölsch erkennst du am j statt g („jot“, „jejange“), an „dat/wat“ und an Formen wie „mer“ (wir).',
+ 'Berlinisch':'Berlinisch erkennst du an „ick“, „det“, „wa?“ und j statt g („jut“).',
+ 'Sächsisch':'Sächsisch erkennst du an weichen Konsonanten (g statt k, d statt t) und „nu“ für „ja“.',
+ 'Hessisch':'Hessisch erkennst du z. B. an „Ei gude, wie?“ und „ebbes“ (etwas).',
+ 'Schwäbisch':'Schwäbisch erkennst du an „isch“, „-le“ als Verkleinerung (Häusle) und „schaffe“ für arbeiten.',
+ 'Bairisch':'Bairisch erkennst du an „mia“ (wir), „i mog“, „Servus“, „Grüß Gott“ und der Verkleinerung „-erl“.',
+ 'Schweizerdeutsch':'Schweizerdeutsch erkennst du an ch statt k am Wortanfang („Chind“), „Grüezi“ und der Verkleinerung „-li“.'};
+const ZU=[
+ {q:'Ik weet nich, wat dat sall.',a:'Westfälisches Platt',not:['Ruhrdeutsch']},
+ {q:'Wi gaht nao Mönster up’n Markt.',a:'Westfälisches Platt',not:['Ruhrdeutsch']},
+ {q:'Hömma, wat is dat denn fürn Driss? Komm ma bei mich bei!',a:'Ruhrdeutsch',not:['Kölsch','Westfälisches Platt']},
+ {q:'Ich geh gleich noch bei Omma, dann hol ich uns ne Pommes Schranke.',a:'Ruhrdeutsch',not:['Kölsch','Westfälisches Platt']},
+ {q:'Et hätt noch emmer joot jejange.',a:'Kölsch',not:['Ruhrdeutsch','Berlinisch'],ex:'Das ist Paragraf 3 des „Rheinischen Grundgesetzes“, ein bekannter kölscher Spruch.'},
+ {q:'Mer losse d’r Dom en Kölle.',a:'Kölsch',not:['Ruhrdeutsch']},
+ {q:'Ick sach dir det jetzt ma janz jenau, wa?',a:'Berlinisch',not:['Kölsch','Ruhrdeutsch']},
+ {q:'Gänsefleisch ma’n Gofferraum uffmachn?',a:'Sächsisch',ex:'Der bekannte Witz heißt übersetzt: „Können Sie vielleicht mal den Kofferraum aufmachen?“ Typisch sächsisch ist das weiche g statt k.'},
+ {q:'Nu glar, das gäbbt’s doch ni!',a:'Sächsisch'},
+ {q:'Ei gude, wie? Hasde ebbes geesse?',a:'Hessisch'},
+ {q:'Schaffe, schaffe, Häusle baue.',a:'Schwäbisch',not:['Schweizerdeutsch']},
+ {q:'Des isch mir wurscht, i schaff no bis fünfe.',a:'Schwäbisch',not:['Schweizerdeutsch','Bairisch']},
+ {q:'Servus, mia san do! I mog di.',a:'Bairisch',not:['Schwäbisch']},
+ {q:'Grüß Gott, an Kaiserschmarrn und a Hoibe, bittschön.',a:'Bairisch'},
+ {q:'Grüezi mitenand! Häsch es Chuchichäschtli gseh?',a:'Schweizerdeutsch',not:['Schwäbisch'],ex:'„Chuchichäschtli“ (Küchenschränkchen) zeigt k → ch am Wortanfang. Diese Verschiebung gibt es nur ganz im Süden.'}];
+const WORT=[
+ {q:'Wo würdest du ein Brötchen am ehesten <b>Schrippe</b> nennen hören?',a:'Berlin',o:['München','Stuttgart','Hamburg'],ex:'Schrippe sagt man in Berlin. In Hamburg sagt man Rundstück, in Bayern Semmel, in Schwaben Weckle.'},
+ {q:'Wo heißt ein Brötchen traditionell <b>Semmel</b>?',a:'Bayern und Österreich',o:['Hamburg','Berlin','Ruhrgebiet'],ex:'Semmel ist süddeutsch/österreichisch. Im Ruhrgebiet und in weiten Teilen NRWs sagt man Brötchen, in Berlin Schrippe, in Hamburg Rundstück.'},
+ {q:'Wo heißt ein Brötchen traditionell <b>Rundstück</b>?',a:'Hamburg',o:['Köln','München','Stuttgart'],ex:'Rundstück ist typisch für Hamburg. Mehr zu Wortkarten findest du im „Atlas zur deutschen Alltagssprache“.'},
+ {q:'Wo würdest du am ehesten „<b>Moin</b>“ zur Begrüßung hören, auch nachmittags?',a:'Norddeutschland',o:['Bayern','Schweiz','Sachsen'],ex:'„Moin“ ist im Norden eine Ganztagsbegrüßung. Im Süden sagt man eher „Grüß Gott“ oder „Servus“, in der Schweiz „Grüezi“.'},
+ {q:'Wo sagt man eher „<b>Sonnabend</b>“ statt „Samstag“?',a:'Nord- und Ostdeutschland',o:['Bayern','Baden-Württemberg','Schweiz'],ex:'Sonnabend ist im Norden und Osten verbreitet, Samstag im Westen und Süden. Beide Wörter sind Standarddeutsch.'},
+ {q:'Welche Verkleinerungsform ist typisch für das <b>Schwäbische</b>?',a:'-le (Häusle)',o:['-li (Hüsli)','-erl (Häuserl)','-ken (Hüsken)'],ex:'-le ist schwäbisch, -li schweizerdeutsch, -erl bairisch und -ken niederdeutsch/westfälisch.'},
+ {q:'Welche Verkleinerungsform ist typisch für das <b>Schweizerdeutsche</b>?',a:'-li (Hüsli)',o:['-le (Häusle)','-erl (Häuserl)','-ken (Hüsken)'],ex:'-li ist schweizerdeutsch, -le schwäbisch, -erl bairisch und -ken niederdeutsch.'},
+ {q:'Welche Verkleinerungsform ist typisch für das <b>Westfälische Platt</b>?',a:'-ken (Hüsken)',o:['-li (Hüsli)','-erl (Häuserl)','-le (Häusle)'],ex:'-ken ist niederdeutsch (auch in Namen wie „Mäken“, „Hänsken“). -li ist schweizerdeutsch, -erl bairisch, -le schwäbisch.'},
+ {q:'„Ich bin <b>am Arbeiten</b>.“ Aus welcher Gegend stammt diese Verlaufsform ursprünglich?',a:'Rheinland und Ruhrgebiet',o:['Bayern','Österreich','Schweiz'],ex:'Die „rheinische Verlaufsform“ (am + Infinitiv + sein) stammt aus dem Rheinland und dem Westen. Sie breitet sich heute auch in der gesprochenen Standardsprache aus.'}];
+
+/* ---------- Funktion und Bewertung ---------- */
+const FUNK=[
+ {q:'Welche Funktion erfüllt Dialekt vor allem?',a:'Er stiftet Identität und Zugehörigkeit (Heimat, Wir-Gefühl)',o:['Er sichert die überregionale Verständigung','Er ermöglicht präzise Fachkommunikation','Er ist die Sprache von Behörden und Gerichten'],ex:'Dialekt zeigt, wo man herkommt und wohin man gehört. Überregionale Verständigung leistet dagegen die Standardsprache.',why:{'Er sichert die überregionale Verständigung':'Das leistet die Standardsprache. Dialekt ist ja gerade regional begrenzt.','Er ermöglicht präzise Fachkommunikation':'Das ist die Aufgabe von Fachsprachen.'}},
+ {q:'Nach Koch und Oesterreicher ist Dialekt typischerweise eine Sprache der …',a:'Nähe: vertraut, mündlich, spontan, unter Bekannten',o:['Distanz: öffentlich, schriftlich, geplant','Wissenschaft','Verwaltung'],ex:'Koch/Oesterreicher unterscheiden Sprache der Nähe (Familie, Freunde, spontan) und Sprache der Distanz (öffentlich, schriftlich, geplant). Dialekt wird vor allem in Nähe-Situationen gesprochen.'},
+ {q:'Eine Lehrerin aus Köln spricht im Unterricht Standarddeutsch, beim Kaffee mit der Kollegin Kölsch. Wie nennt man diesen Wechsel?',a:'Code-Switching',o:['Diglossie','Dialektschwund','Idiolekt'],ex:'Code-Switching ist der Wechsel zwischen Varietäten je nach Situation und Gesprächspartner.',why:{'Diglossie':'Diglossie beschreibt eine ganze Sprachgemeinschaft, in der zwei Varietäten feste, getrennte Bereiche haben (z. B. die Deutschschweiz). Hier geht es um den Wechsel einer einzelnen Person.','Dialektschwund':'Dialektschwund ist der langfristige Rückgang des Dialekts. Die Lehrerin spricht ihn ja noch.'}},
+ {q:'In der Deutschschweiz spricht man im Alltag fast immer Dialekt, schreibt aber Standarddeutsch. Wie heißt diese feste Aufgabenteilung?',a:'Diglossie',o:['Code-Switching','Ethnolekt','Soziolekt'],ex:'Diglossie: Zwei Varietäten haben in einer Gesellschaft klar verteilte Bereiche (mündlich/Alltag vs. schriftlich/offiziell).',why:{'Code-Switching':'Code-Switching ist der spontane Wechsel einzelner Sprecher. Gemeint ist hier die feste Verteilung in der ganzen Gesellschaft.'}},
+ {q:'Bernstein meinte, Kinder aus der Unterschicht sprächen einen „restringierten Code“ und seien deshalb in der Schule benachteiligt. Wie heißt diese Position?',a:'Defizithypothese',o:['Differenzhypothese','Sapir-Whorf-Hypothese','Diglossie'],ex:'Die Defizithypothese (Bernstein, 1960er) sieht die Sprache der Unterschicht als mangelhaft. Die Differenzhypothese (z. B. Labov) widerspricht: Varietäten sind anders, aber gleichwertig.',why:{'Differenzhypothese':'Die Differenzhypothese ist die Gegenposition: Sie sieht Varietäten als gleichwertig.','Sapir-Whorf-Hypothese':'Sapir-Whorf behandelt das Verhältnis von Sprache und Denken, nicht soziale Unterschiede.'}},
+ {q:'„Dialekte und Soziolekte sind anders, aber gleichwertig und genauso regelhaft wie die Standardsprache.“ Welche Position ist das?',a:'Differenzhypothese',o:['Defizithypothese','Sprachpurismus','Diglossie'],ex:'Die Differenzhypothese (Labov) betont die Gleichwertigkeit. Nachteile entstehen nicht durch die Sprache selbst, sondern durch ihre Bewertung, z. B. in der Schule.',why:{'Defizithypothese':'Die Defizithypothese sieht gerade einen Mangel, also das Gegenteil.'}},
+ {q:'Jugendliche auf dem Dorf sprechen bewusst Platt, weil das in ihrer Clique als echt und cool gilt, obwohl Lehrer es nicht schätzen. Wie nennt man das?',a:'verdecktes Prestige',o:['offenes Prestige','Defizit','Kodifizierung'],ex:'Offenes Prestige hat, was öffentlich anerkannt ist (Standardsprache). Verdecktes Prestige hat eine Varietät, die in der eigenen Gruppe Ansehen bringt, obwohl sie offiziell weniger gilt.',why:{'offenes Prestige':'Offenes Prestige hat die öffentlich anerkannte Standardsprache. Hier geht es um Ansehen nur in der Gruppe.'}},
+ {q:'Studien zeigen: Wer starken Dialekt spricht, wird bei Bewerbungen manchmal als weniger kompetent eingeschätzt. Was folgt daraus?',a:'Sprachbewertungen beruhen oft auf Stereotypen, nicht auf tatsächlichen Fähigkeiten',o:['Dialektsprecher sind tatsächlich weniger gebildet','Dialekte sollten verboten werden','Die Standardsprache ist logischer als Dialekte'],ex:'Die Einschätzung sagt etwas über Vorurteile der Hörer aus, nicht über die Sprecher. Sprachwissenschaftlich ist kein Dialekt „schlechter“ oder „unlogischer“ als der Standard.'},
+ {q:'Die Werbekampagne „Wir können alles. Außer Hochdeutsch.“ (Baden-Württemberg) nutzt den Dialekt wie?',a:'selbstironisch als sympathisches Merkmal regionaler Identität',o:['als Beweis, dass Dialekt ein Bildungsdefizit ist','um Touristen vom Besuch abzuhalten','als Aufforderung, keinen Dialekt mehr zu sprechen'],ex:'Die Kampagne dreht ein negatives Stereotyp ins Positive: Dialekt steht für Bodenständigkeit, Tüchtigkeit und Heimat.'},
+ {q:'Was spricht dafür, dass Kinder Dialekt <i>und</i> Standard lernen?',a:'Sie können je nach Situation passend wählen (innere Mehrsprachigkeit)',o:['Dialekt ersetzt den Deutschunterricht','So müssen sie keine Fremdsprachen lernen','Dialekt ist leichter zu schreiben'],ex:'Wer mehrere Varietäten beherrscht, kann situationsangemessen sprechen: Nähe mit Dialekt, Distanz mit Standard. Man nennt das innere Mehrsprachigkeit.'},
+ {q:'Wie bewertet die Sprachwissenschaftlerin Heike Wiese Kiezdeutsch?',a:'als neuen Dialekt des Deutschen mit eigenen, systematischen Regeln',o:['als gebrochenes, falsches Deutsch','als eigene Fremdsprache','als Fachsprache'],ex:'Wiese zeigt, dass Kiezdeutsch regelhaft ist (z. B. „Ich geh Kino“ folgt festen Mustern). Kritiker sehen darin dagegen einen Sprachverfall. Diese Debatte ist ein typisches Abiturthema.'}];
+
+/* ---------- Wandel ---------- */
+const WAN=[
+ {q:'Welcher Punkt ist <b>kein</b> Grund für den Dialektschwund im 20. Jahrhundert?',a:'Dialekte wurden in Deutschland gesetzlich verboten',o:['mehr Mobilität und Umzüge','Radio, Fernsehen und Internet in Standardsprache','Schulbildung und Berufe, in denen Standard erwartet wird'],ex:'Ein Gesetz gegen Dialekte gab es nicht. Gründe für den Schwund sind Mobilität, Urbanisierung, Massenmedien, Schule und das höhere Prestige der Standardsprache.',why:{}},
+ {q:'Was entsteht häufig, wenn ein Dialekt zurückgeht?',a:'ein Regiolekt, also regional gefärbte Umgangssprache',o:['eine ganz neue Fremdsprache','reine Standardsprache ohne jede regionale Färbung','ein Idiolekt'],ex:'Meist verschwindet der Dialekt nicht spurlos: Es bleibt eine regionale Umgangssprache, z. B. das Rheinische oder Ruhrdeutsch mit „dat/wat“.'},
+ {q:'Wo ist der Dialektschwund in Deutschland am stärksten?',a:'im Norden (Plattdeutsch)',o:['in Bayern','in der Schweiz','in Baden-Württemberg'],ex:'Niederdeutsch liegt weit von der Standardsprache entfernt und galt lange als bäuerlich. Viele Familien gaben es auf. Im Süden (Bayern, Baden-Württemberg, Schweiz) ist Dialekt viel lebendiger.'},
+ {q:'Warum sprachen viele Eltern in den 1960er und 70er Jahren mit ihren Kindern kein Platt mehr?',a:'aus Sorge, der Dialekt schade in Schule und Beruf',o:['weil Platt verboten war','weil die Kinder es nicht hören konnten','weil Platt zu modern war'],ex:'Dialekt galt damals als „Sprachbarriere“ (vgl. Defizithypothese). Eltern wollten ihren Kindern Nachteile ersparen. So brach die Weitergabe in vielen Familien ab.'},
+ {q:'Was schützt das Niederdeutsche heute rechtlich?',a:'die Europäische Charta der Regional- oder Minderheitensprachen',o:['das Grundgesetz, Artikel 1','die Rechtschreibreform von 1996','ein Gesetz der Bundesländer gegen Hochdeutsch'],ex:'Seit 1999 ist Niederdeutsch in Deutschland als Regionalsprache durch die Europäische Charta geschützt. Die Länder fördern es, z. B. in Schulen und Kitas.'},
+ {q:'Dialekt taucht wieder in Musik, Werbung und Social Media auf. Wie nennt man diese Gegenbewegung?',a:'Dialektrenaissance',o:['Dialektschwund','Lautverschiebung','Kodifizierung'],ex:'Bei der Dialektrenaissance wird Dialekt bewusst als Zeichen von Heimat und Echtheit eingesetzt, z. B. bei Kölschen Bands wie BAP oder Brings.'},
+ {q:'Wie entstand das Ruhrdeutsch?',a:'durch die Industrialisierung: Zuwanderer (u. a. aus Polen) und Einheimische mischten ihre Sprache',o:['aus dem Schweizerdeutschen','durch einen Beschluss der Bergbaugesellschaften','als Fachsprache der Ärzte'],ex:'Ab dem 19. Jahrhundert kamen viele Arbeiter ins Ruhrgebiet. Aus Platt-Resten, Standard und Einflüssen der Zuwanderer entstand ein Regiolekt. Wörter wie „Mottek“ (Hammer) kommen aus dem Polnischen.'},
+ {q:'Was meint man mit dem <b>Dialekt-Standard-Kontinuum</b>?',a:'Zwischen tiefem Dialekt und Standard gibt es fließende Übergänge statt scharfer Grenzen',o:['Dialekte bleiben für immer gleich','Standard und Dialekt sind streng getrennte Sprachen','ein Wörterbuch aller Dialekte'],ex:'Viele Menschen sprechen nicht entweder Dialekt oder Standard, sondern bewegen sich stufenlos dazwischen, je nach Situation.'},
+ {q:'Nach 1945 kamen Millionen Geflüchtete und Vertriebene in westdeutsche Dörfer. Wie wirkte das auf die Dialekte?',a:'Die Standardsprache wurde wichtiger als gemeinsame Verständigungssprache',o:['Die Dialekte wurden dadurch stärker und reiner','Es entstand eine neue Fremdsprache','Es hatte keine Wirkung'],ex:'Wer aus Schlesien oder Ostpreußen kam, sprach einen ganz anderen Dialekt. Man verständigte sich über die Standardsprache, und die Ortsdialekte glichen sich an.'}];
+
+/* ---------- Richtig/Falsch ---------- */
+const RF=[
+ {s:'Dialekte sind falsches oder schlechtes Hochdeutsch.',t:0,ex:'Falsch. Dialekte sind eigene, regelhafte Varietäten und sogar älter als die Standardsprache. Die Standardsprache entstand erst später als Ausgleichssprache.'},
+ {s:'Englisch hat die zweite Lautverschiebung nicht mitgemacht.',t:1,ex:'Richtig. Darum gilt: water – Wasser, apple – Apfel, make – machen.'},
+ {s:'„Hochdeutsch“ bedeutete ursprünglich „besonders gutes Deutsch“.',t:0,ex:'Falsch. „Hoch“ ist geografisch gemeint: die höher gelegenen Gebiete im Süden.'},
+ {s:'Die Benrather Linie trennt Niederdeutsch und Mitteldeutsch.',t:1,ex:'Richtig. Sie trennt maken/machen und läuft durch NRW.'},
+ {s:'Die Benrather Linie trennt Mitteldeutsch und Oberdeutsch.',t:0,ex:'Falsch. Das macht die Speyerer Linie (Appel/Apfel). Die Benrather Linie trennt Nieder- und Mitteldeutsch.'},
+ {s:'Schweizerdeutsch gehört zum Oberdeutschen.',t:1,ex:'Richtig. Es ist ein alemannischer, also oberdeutscher Dialekt.'},
+ {s:'Jugendsprache ist ein Soziolekt.',t:1,ex:'Richtig. Sie ist an eine Altersgruppe gebunden, nicht an eine Region.'},
+ {s:'Ein Regiolekt und ein Dialekt sind dasselbe.',t:0,ex:'Falsch. Der Regiolekt liegt zwischen Dialekt und Standard und ist weiträumiger verständlich.'},
+ {s:'Plattdeutsch hat die zweite Lautverschiebung vollständig durchgeführt.',t:0,ex:'Falsch. Plattdeutsch (Niederdeutsch) hat sie gar nicht mitgemacht: Appel, Water, maken.'},
+ {s:'Die Standardsprache ist in Wörterbüchern und Grammatiken festgelegt.',t:1,ex:'Richtig. Man sagt: Sie ist kodifiziert.'},
+ {s:'Auch die Standardsprache hat regionale Varianten, etwa in Österreich und der Schweiz.',t:1,ex:'Richtig. Deutsch ist plurizentrisch: „Jänner“ (Österreich) oder „parkieren“ (Schweiz) sind dort Standard.'},
+ {s:'Wer Dialekt spricht, kann keine Standardsprache.',t:0,ex:'Falsch. Die meisten Dialektsprecher beherrschen beides und wechseln je nach Situation (Code-Switching).'},
+ {s:'Kölsch ist ein niederdeutscher Dialekt.',t:0,ex:'Falsch. Köln liegt südlich der Benrather Linie, Kölsch (Ripuarisch) ist mitteldeutsch: „maache“, nicht „maken“.'},
+ {s:'Ruhrdeutsch ist eher ein Regiolekt als ein alter Ortsdialekt.',t:1,ex:'Richtig. Es entstand erst mit der Industrialisierung und ist überregional gut verständlich.'},
+ {s:'In Norddeutschland wird heute weniger Dialekt gesprochen als in Bayern.',t:1,ex:'Richtig. Der Dialektschwund ist im Norden am stärksten, im Süden ist Dialekt viel lebendiger.'},
+ {s:'Die Defizithypothese sieht alle Varietäten als gleichwertig an.',t:0,ex:'Falsch. Das ist die Differenzhypothese. Die Defizithypothese (Bernstein) sieht die Sprache der Unterschicht als mangelhaft.'},
+ {s:'Isoglossen stimmen immer genau mit den Grenzen der Bundesländer überein.',t:0,ex:'Falsch. Isoglossen folgen oft alten Herrschafts- und Verkehrsgrenzen, nicht den heutigen Ländergrenzen. Die Benrather Linie läuft z. B. mitten durch NRW.'}];
+
+/* ---------- Merkzettel ---------- */
+const SCHEMA=hl=>{
+ const H=[['n',0,96],['m',96,104],['o',200,92]];
+ return `<svg class="schema" viewBox="0 0 420 300" role="img" aria-label="Schema der Dialekträume von Nord nach Süd mit Uerdinger, Benrather und Speyerer Linie">
+ <rect class="z z1" x="0" y="0" width="420" height="96"/><rect class="z z2" x="0" y="96" width="420" height="104"/><rect class="z z3" x="0" y="200" width="420" height="100"/>
+ ${hl==='n'||hl===0?'<rect class="hi" x="2" y="2" width="416" height="92" rx="6"/>':''}${hl==='m'||hl===1?'<rect class="hi" x="2" y="98" width="416" height="100" rx="6"/>':''}${hl==='o'||hl===2?'<rect class="hi" x="2" y="202" width="416" height="96" rx="6"/>':''}
+ <text class="sm" x="10" y="18">Norden</text><text class="sm" x="10" y="292">Süden</text>
+ <text class="zn" x="70" y="40">Niederdeutsch (Platt)</text><text x="70" y="62">ik · maken · dat · Appel · Water</text><text class="sm" x="70" y="82">Hamburg, Münster, Bielefeld</text>
+ <text class="zn" x="70" y="126">Mitteldeutsch</text><text x="70" y="148">ich · machen · aber Appel, Pund</text><text class="sm" x="70" y="168">Köln, Aachen, Frankfurt, Leipzig</text>
+ <text class="zn" x="70" y="230">Oberdeutsch</text><text x="70" y="252">ich · machen · Apfel · Pfund</text><text class="sm" x="70" y="272">München, Stuttgart, Zürich, Wien</text>
+ <line class="ln thin" x1="0" y1="88" x2="420" y2="88"/><text class="lt" x="412" y="84" text-anchor="end"${hl==='u'?' style="font-size:16px;text-decoration:underline"':''}>Uerdinger Linie: ik | ich</text>
+ <line class="ln" x1="0" y1="96" x2="420" y2="96"/><text class="lt" x="412" y="114" text-anchor="end"${hl==='b'?' style="font-size:16px;text-decoration:underline"':''}>Benrather Linie: maken | machen</text>
+ <line class="ln" x1="0" y1="200" x2="420" y2="200"/><text class="lt" x="412" y="194" text-anchor="end"${hl==='s'?' style="font-size:16px;text-decoration:underline"':''}>Speyerer Linie: Appel | Apfel</text>
+ <rect class="nrw" x="20" y="48" width="38" height="132" rx="8"/><text class="sm" x="39" y="196" text-anchor="middle">NRW</text>
+ <text class="sm" x="39" y="232" text-anchor="middle" transform="rotate(-90 39 232)">Hochdeutsch</text><line x1="50" y1="102" x2="50" y2="296" stroke="currentColor" stroke-width="1" opacity=".4"/>
+ </svg><p class="cap">Vereinfachtes Schema, keine Landkarte. Die Linien verlaufen in Wirklichkeit geschwungen von West nach Ost. Mittel- und Oberdeutsch zusammen heißen sprachwissenschaftlich „Hochdeutsch“.</p>`};
+const MEMO={
+ begr:()=>`<table><tr><th>Varietät</th><th>gebunden an …</th></tr><tr><td>Standardsprache</td><td>überregional, kodifiziert</td></tr><tr><td>Dialekt (Mundart)</td><td>kleine Region, mündlich</td></tr><tr><td>Regiolekt</td><td>größere Region, zwischen Dialekt und Standard (z. B. Ruhrdeutsch)</td></tr><tr><td>Soziolekt</td><td>soziale Gruppe (Jugend, Beruf, Schicht)</td></tr><tr><td>Ethnolekt</td><td>mehrsprachige Viertel (Kiezdeutsch)</td></tr><tr><td>Fachsprache</td><td>Sachgebiet</td></tr><tr><td>Idiolekt</td><td>eine einzelne Person</td></tr></table><p>Oberbegriff für all das: <b>Sprachvarietäten</b>.</p>`,
+ lv:()=>`<table><tr><th>Stellung im Wort</th><th>wird zu</th></tr><tr><td>Wortanfang, nach Konsonant, Doppelkonsonant</td><td><b>Affrikate</b>: p → pf, t → z/tz</td></tr><tr><td>nach Vokal</td><td><b>Reibelaut</b>: p → f/ff, t → s/ss, k → ch</td></tr><tr><td>(Medienverschiebung)</td><td>d → t</td></tr></table><p>Eselsbrücke: Englisch hat auch nicht verschoben. <i>water, apple, make, ship, two</i>.</p>`+SCHEMA(),
+ lvr:()=>`<p>Die <b>zweite (hochdeutsche) Lautverschiebung</b>, etwa 500 bis 800 n. Chr., begann im Süden und wurde nach Norden schwächer.</p><ul><li>p, t, k (und d) wurden verschoben.</li><li>Anfang / nach Konsonant / doppelt: pf, tz</li><li>nach Vokal: ff, ss, ch</li><li>k am Wortanfang → ch nur ganz im Süden („Chind“)</li></ul>`+SCHEMA(),
+ raum:hl=>SCHEMA(hl)+`<p><b>Isoglosse</b>: Linie, die Gebiete mit verschiedenen Formen eines Merkmals trennt. Im Rheinland laufen viele Linien fächerförmig auseinander: der <b>Rheinische Fächer</b>.</p>`,
+ zu:()=>`<table><tr><th>Dialekt</th><th>Erkennungszeichen</th></tr><tr><td>Westf. Platt</td><td>ik, dat, maken, -ken</td></tr><tr><td>Ruhrdeutsch</td><td>wat/dat, hömma, bei Oma</td></tr><tr><td>Kölsch</td><td>j statt g (jot), mer, -che</td></tr><tr><td>Berlinisch</td><td>ick, det, wa?, jut</td></tr><tr><td>Sächsisch</td><td>weiche g/d, nu</td></tr><tr><td>Hessisch</td><td>Ei gude, ebbes</td></tr><tr><td>Schwäbisch</td><td>isch, -le, schaffe</td></tr><tr><td>Bairisch</td><td>mia, i mog, -erl, Servus</td></tr><tr><td>Schweizerdt.</td><td>Chind, Grüezi, -li</td></tr></table>`,
+ funk:()=>`<ul><li><b>Funktionen des Dialekts</b>: Identität, Heimat, Nähe, Abgrenzung</li><li><b>Standard</b>: überregionale Verständigung, Distanz, Bildung</li><li><b>Nähe/Distanz</b> (Koch/Oesterreicher)</li><li><b>Code-Switching</b>: Wechsel je nach Situation</li><li><b>Diglossie</b>: feste Verteilung (Deutschschweiz)</li><li><b>Defizithypothese</b> (Bernstein) vs. <b>Differenzhypothese</b> (Labov)</li><li><b>offenes vs. verdecktes Prestige</b></li><li>Kiezdeutsch: „neuer Dialekt“ (Wiese) oder Sprachverfall?</li></ul>`,
+ wandel:()=>`<ul><li><b>Ursachen des Schwunds</b>: Mobilität, Städte, Medien, Schule, Prestige des Standards, Vertriebene nach 1945</li><li><b>Folge</b>: Regiolekte statt Ortsdialekte (Dialekt-Standard-Kontinuum)</li><li>am stärksten im Norden, schwach im Süden</li><li><b>Gegenbewegung</b>: Dialektrenaissance (Musik, Werbung, Social Media)</li><li>Niederdeutsch geschützt durch die Europäische Charta (seit 1999)</li><li>Ruhrdeutsch: entstanden mit der Industrialisierung</li></ul>`,
+ rf:()=>`<p>Lies jede Aussage genau: Oft steckt der Fehler in einem einzigen Wort (z. B. <i>Benrather</i> statt <i>Speyerer</i>, <i>Defizit</i> statt <i>Differenz</i>).</p>`+SCHEMA()};
+
+/* ---------- Aufgaben erzeugen ---------- */
+const recent={};
+function draw(pool,key){const r=recent[key]||(recent[key]=[]);let it,n=0;do{it=pick(pool);n++}while(r.includes(it)&&n<40);r.push(it);if(r.length>Math.min(6,pool.length-2))r.shift();return it}
+function mc(text,correct,others,whyFn,ex,hint,extra={}){
+  const opts=shuffle([correct,...others]).map(t=>({t,ok:t===correct,why:t===correct?'':whyFn(t)}));
+  return {kind:'mc',text,opts,ex,hint,...extra};
+}
+const GEN={
+ begr(){const it=draw(BEGR,'begr');
+  const others=shuffle(Object.keys(TERM).filter(t=>t!==it.a&&!(it.not||[]).includes(t))).slice(0,3);
+  return mc(it.def?`Welcher Begriff passt zu dieser Beschreibung?${Q(it.q)}`:`Welche Varietät wird hier verwendet?${Q(it.q)}`,it.a,others,t=>TERM[t],(it.ex?it.ex+' ':'')+TERM[it.a],'Frag dich: Woran ist diese Sprechweise gebunden? An eine Region, eine Gruppe, ein Fachgebiet oder eine einzelne Person?')},
+ lv(){const it=draw(LV,'lv');
+  if(Math.random()<.6)return {kind:'text',text:`Dieses Wort ist <b>niederdeutsch</b> (Platt), also ohne zweite Lautverschiebung. Wie heißt es im Standarddeutschen?${Q(it.nd)}`,ans:it.hd,it,
+   ex:`<b>${it.nd} → ${it.hd}</b>: ${it.lt} (${it.p}). Ergebnis: ${RT[it.r]}.${it.en!=='—'?` Englisch hat ebenfalls nicht verschoben: <i>${it.en}</i>.`:''}`,
+   hint:`Achte auf p, t, k und d. Wo stehen sie im Wort: am Anfang, doppelt, nach einem Konsonanten oder nach einem Vokal?${it.en!=='—'?` Englisch hilft oft: <i>${it.en}</i>.`:''}`};
+  const types=['A','F','M'].filter(t=>t!==it.r);
+  return mc(`Was ist bei <b>${it.nd} → ${it.hd}</b> passiert?`,RT[it.r],types.map(t=>RT[t]).slice(0,2).concat(it.r==='M'?[]:['keine Lautverschiebung, nur eine andere Schreibung']),
+   t=>t.startsWith('keine')?`Doch, hier hat sich ein Laut verändert: ${it.lt}.`:`Schau auf die Stellung: Der Laut steht hier <b>${it.p}</b>. ${it.r==='A'?'Dort entsteht eine Affrikate (pf, tz).':it.r==='F'?'Dort entsteht ein Reibelaut (ff, ss, ch).':'Hier wird d zu t.'}`,
+   `<b>${it.nd} → ${it.hd}</b>: ${it.lt}, Stellung: ${it.p}.`,'Wortanfang, nach Konsonant oder Doppelkonsonant: Affrikate. Nach Vokal: Reibelaut.')},
+ lvr(){const it=draw(LVR,'lvr');return mc(it.q,it.a,it.o,t=>it.why?.[t]||'',it.ex,'Denk an die Grundregel: Die Stellung im Wort entscheidet, und die Verschiebung kam von Süden.')},
+ raum(){
+  if(Math.random()<.55){const it=draw(ORT,'ort');const a=ZN[it.z];
+   return mc(`Zu welchem großen Dialektraum gehört der traditionelle Dialekt hier?${Q(it.o)}`,a,ZN.filter(z=>z!==a),t=>ZWHY[t],`${it.o} gehört zum <b>${a}en</b>. ${ZWHY[a]}`,'Liegt der Ort nördlich der Benrather Linie (maken), dazwischen oder südlich der Speyerer Linie (Apfel)? Schau ins Schema.',{zone:it.z})}
+  const it=draw(RAUM,'raum');return mc(it.q,it.a,it.o,t=>it.why?.[t]||ZWHY[t]||'',it.ex,'Merke: Uerdingen ik/ich, Benrath maken/machen, Speyer Appel/Apfel. Von Norden nach Süden.',{zone:it.z})},
+ zu(){
+  if(Math.random()<.6){const it=draw(ZU,'zu');
+   const others=shuffle(DIA.filter(d=>d!==it.a&&!(it.not||[]).includes(d))).slice(0,3);
+   return mc(`Aus welchem Dialekt oder Regiolekt stammt dieser Satz?${Q(it.q)}`,it.a,others,t=>DWHY[t],(it.ex?it.ex+' ':'')+DWHY[it.a],'Achte auf einzelne Wörter: dat/wat, ick, isch, mia, j statt g, ch am Wortanfang.')}
+  const it=draw(WORT,'wort');return mc(it.q,it.a,it.o,()=>'',it.ex,'Denk an Norden, Süden, Osten, Westen: Viele Alltagswörter haben eine eigene Landkarte.')},
+ funk(){const it=draw(FUNK,'funk');return mc(it.q,it.a,it.o,t=>it.why?.[t]||'',it.ex,'Frag dich: Wer spricht hier, in welcher Situation, und wie wird das bewertet?')},
+ wandel(){const it=draw(WAN,'wan');return mc(it.q,it.a,it.o,t=>it.why?.[t]||'',it.ex,'Denk an Mobilität, Medien, Schule, Prestige und an die Gegenbewegung.')},
+ rf(){const it=draw(RF,'rf');const a=it.t?'Richtig':'Falsch';return mc(`Stimmt diese Aussage?${Q(it.s)}`,a,[it.t?'Falsch':'Richtig'],()=>'',it.ex,'Lies jedes Wort genau. Ein einziger Begriff kann die Aussage falsch machen.',{fixed:1})}};
+
+/* ---------- Ablauf ---------- */
+let on=new Set(store.get('on')||TOPICS.map(t=>t.id));on.forEach(id=>{if(!GEN[id])on.delete(id)});if(!on.size)TOPICS.forEach(t=>on.add(t.id));
+let stats=store.get('stats')||{};
+let task=null,last=null,tries=0,done=false,nr=0;
+
+function renderTopics(){$('#topics').innerHTML=TOPICS.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${on.has(t.id)}">${t.name}</button>`).join('')}
+function renderStats(){
+  const T=stats._t||{n:0,ok:0};
+  $('#sOk').textContent=T.ok;$('#sN').textContent=T.n;$('#sSt').textContent=stats._s||0;
+  $('#rows').innerHTML=TOPICS.map(t=>{const s=stats[t.id]||{n:0,ok:0},q=s.n?s.ok/s.n:0,cl=q<.5?'lo':q<.8?'mid':'';
+    return `<div class="row"><span>${t.name}</span><div class="bar"><i class="${s.n?cl:''}" style="width:${s.n?Math.max(4,q*100):0}%"></i></div><span class="num">${s.n?`${s.ok} von ${s.n}`:'noch keine'}</span></div>`}).join('');
+}
+function record(id,ok){
+  const s=stats[id]||(stats[id]={n:0,ok:0}),T=stats._t||(stats._t={n:0,ok:0});
+  s.n++;T.n++;if(ok){s.ok++;T.ok++;stats._s=(stats._s||0)+1}else stats._s=0;
+  store.set('stats',stats);renderStats();
+}
+function memo(){$('#memo').innerHTML=MEMO[task.id](done?task.zone:undefined)}
+function newTask(){
+  const ids=[...on];let id=pick(ids);
+  if(ids.length>1)while(id===last)id=pick(ids);
+  last=id;task=GEN[id]();task.id=id;tries=0;done=false;nr++;
+  if(task.fixed)task.opts.sort((a,b)=>a.t==='Richtig'?-1:1);
+  $('#tname').textContent=TOPICS.find(t=>t.id===id).name;$('#tnr').textContent=`Aufgabe ${nr}`;
+  $('#ttext').innerHTML=task.text;
+  $('#fields').innerHTML=task.kind==='mc'
+    ?`<fieldset class="ch"><legend class="sr" style="position:absolute;left:-9999px">Antwort wählen</legend>${task.opts.map((o,i)=>`<label><input type="radio" name="a" value="${i}"><span id="o${i}">${o.t}</span></label>`).join('')}</fieldset>`
+    :`<label class="fld"><span>Standarddeutsch:</span><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`;
+  $('#hint').className='hint';$('#hint').innerHTML=task.hint;
+  $('#fb').className='fb';$('#fb').innerHTML='';$('#go').textContent='Prüfen';
+  memo();
+  const first=document.querySelector('#fields input');if(first&&task.kind==='text'&&matchMedia('(hover:hover)').matches)first.focus();
+}
+function exHtml(open){return `<details${open?' open':''}><summary>Erklärung</summary><p>${task.ex}</p></details>`}
+function check(){
+  if(done){newTask();window.scrollTo({top:$('.sheet').offsetTop-10,behavior:'smooth'});return}
+  const fb=$('#fb');let ok,msg='';
+  if(task.kind==='mc'){
+    const r=document.querySelector('input[name="a"]:checked');
+    if(!r){fb.className='fb warn';fb.innerHTML='Bitte wähle zuerst eine Antwort aus.';return}
+    const o=task.opts[+r.value];ok=o.ok;
+    if(!ok){msg=o.why;$('#o'+r.value).className='bad'}
+  }else{
+    const v=norm($('#in').value);
+    if(!v){fb.className='fb warn';fb.innerHTML='Bitte schreib zuerst ein Wort ins Feld.';return}
+    const it=task.it;ok=v===norm(it.hd);
+    if(!ok){
+      if(v===norm(it.nd))msg=`Du hast das Wort unverändert gelassen. Im Standarddeutschen wurde hier ein Laut verschoben: ${it.lt}.`;
+      else if(it.w.includes(v))msg=it.ws;
+      else msg=`„${$('#in').value.trim()}“ ist noch nicht das gesuchte Wort. Tipp: ${it.lt}.`;
+    }
+    $('#in').className=ok?'good':'bad';
+  }
+  tries++;if(tries===1)record(task.id,ok);
+  const reveal=ok||tries>=2;
+  if(reveal&&task.kind==='mc')task.opts.forEach((o,i)=>{if(o.ok)$('#o'+i).className='good'});
+  if(ok){
+    done=true;$('#go').textContent='Nächste Aufgabe';
+    fb.className='fb good';
+    fb.innerHTML=`<h3>${pick(['Richtig!','Super, stimmt!','Genau so!','Klasse!'])}</h3>${tries>1?'<p>Diesmal hat es geklappt. Lies dir die Erklärung trotzdem noch einmal durch.</p>':''}${exHtml(tries>1)}`;
+  }else{
+    if(tries>=2){done=true;$('#go').textContent='Nächste Aufgabe'}
+    const sol=task.kind==='mc'?task.opts.find(o=>o.ok).t:task.it.hd;
+    fb.className='fb bad';
+    fb.innerHTML=`<h3>Noch nicht ganz</h3>${msg?`<p>${msg}</p>`:''}${tries>=2?`<p>Richtig ist: <b>${sol}</b></p>${exHtml(true)}`:'<p>Probier es noch einmal! Der Tipp-Knopf hilft dir.</p>'}`;
+  }
+  memo();
+}
+
+$('#form').addEventListener('submit',e=>{e.preventDefault();check()});
+$('#next').addEventListener('click',newTask);
+$('#hintBtn').addEventListener('click',()=>$('#hint').classList.toggle('on'));
+$('#fields').addEventListener('change',()=>{if(!done)document.querySelectorAll('.ch span').forEach(s=>s.className='')});
+$('#topics').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const id=bt.dataset.t;
+  if(on.has(id)){if(on.size===1)return;on.delete(id)}else on.add(id);
+  store.set('on',[...on]);renderTopics();if(!on.has(task.id)||on.size===1)newTask()});
+$('#reset').addEventListener('click',()=>{stats={};store.set('stats',stats);renderStats()});
+renderTopics();renderStats();newTask();
+}
+</script>
+</body>
+</html>
