@@ -80,6 +80,12 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
 .reset{font:inherit;font-size:15px;background:none;border:0;color:var(--pen);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.fig{min-height:290px}.row{grid-template-columns:minmax(0,1fr) 5em}.row .bar{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+.log h2{margin-top:0}.log .day{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.log .day b{font-weight:700}.log .day small{color:var(--soft);display:block}.log .empty{color:var(--soft)}
+.log .share{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.log .share a,.log .share button{font:inherit;font-weight:700;min-height:48px;padding:8px 18px;border-radius:10px;cursor:pointer;border:2px solid var(--pen);background:transparent;color:var(--pen);text-decoration:none;display:inline-flex;align-items:center}
+.log .share .main{background:var(--pen);color:var(--paper)}
+@media(max-width:520px){.log .day{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -127,6 +133,19 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
     <div class="rows" id="rows"></div>
     <button class="reset" id="reset" type="button">Statistik zurücksetzen</button>
     <p class="note">Niveau: Oberstufe (Klasse 11 bis 13): e-Funktion, Ableitung, Integral, ln. Die Themen „Wiederholung“ (Mittelstufe) sind zuerst ausgeschaltet und lassen sich oben dazuschalten. Kommazahlen mit Komma eingeben (z. B. 0,5), Brüche wie 4/3 gehen auch. Bei Rundungsaufgaben zählt die angegebene Zahl an Nachkommastellen. Gezählt wird immer der erste Versuch.</p>
+  </div>
+</section>
+
+<section class="band stats log" aria-labelledby="logh">
+  <div class="wrap">
+    <h2 id="logh">Übungsverlauf</h2>
+    <p class="note">Was in den letzten 14 Tagen auf diesem Gerät geübt wurde. Mit den Knöpfen kannst du den Bericht verschicken. Er enthält nur Datum, Uhrzeit, Themen und Ergebnisse, keinen Namen.</p>
+    <div id="days"></div>
+    <div class="share">
+      <button type="button" class="main" id="shareBtn">Bericht an Mama schicken</button>
+      <a id="waBtn" href="#" target="_blank" rel="noopener">Per WhatsApp</a>
+      <a id="mailBtn" href="#">Per E-Mail</a>
+    </div>
   </div>
 </section>
 
@@ -417,6 +436,42 @@ log(){
 
 let on=new Set((store.get('on12')||['abl','lneq','integ','model','extr','log']).filter(id=>GEN[id]));if(!on.size)on.add('abl');
 let stats=store.get('stats')||{};
+let plog=store.get('log')||[];
+const TOOL='Lerntool Mathe',TOOLURL='https://annihab.github.io/Lerntool-Mathe/',DAYS=14;
+const tName=id=>(TOPICS.find(t=>t.id===id)||{name:id}).name;
+const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function byDay(){
+  const from=Date.now()/1000-DAYS*86400,m=new Map();
+  plog.filter(e=>e[0]>=from).forEach(([t,id,ok])=>{const d=new Date(t*1000),k=d.toDateString();
+    const g=m.get(k)||{d,a:d,b:d,n:0,ok:0,top:{}};g.b=d;g.n++;g.ok+=ok;const x=g.top[id]||(g.top[id]={n:0,ok:0});x.n++;x.ok+=ok;m.set(k,g)});
+  return [...m.values()].reverse();
+}
+const dayLabel=d=>d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+const topList=g=>Object.entries(g.top).map(([id,x])=>`${tName(id)} ${x.ok}/${x.n}`).join(', ');
+function reportText(){
+  const ds=byDay();
+  if(!ds.length)return `${TOOL}: In den letzten ${DAYS} Tagen wurde noch nichts geübt.\n${TOOLURL}`;
+  let n=0,ok=0;const tot={};
+  ds.forEach(g=>{n+=g.n;ok+=g.ok;for(const[id,x]of Object.entries(g.top)){const y=tot[id]||(tot[id]={n:0,ok:0});y.n+=x.n;y.ok+=x.ok}});
+  const weak=Object.entries(tot).filter(([,x])=>x.n>=3).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];
+  return `${TOOL}: Übungsbericht der letzten ${DAYS} Tage\n\n`+
+    ds.map(g=>`${dayLabel(g.d)} (${hm(g.a)}–${hm(g.b)} Uhr): ${g.n} Aufgabe${g.n>1?"n":""}, ${g.ok} richtig\n   ${topList(g)}`).join('\n')+
+    `\n\nGesamt: ${n} Aufgabe${n>1?"n":""} an ${ds.length} Tag${ds.length>1?'en':''}, ${ok} richtig (${Math.round(ok/n*100)} %).`+
+    (weak&&weak[1].ok/weak[1].n<.8?`\nNoch üben: ${tName(weak[0])} (${weak[1].ok} von ${weak[1].n} richtig).`:'')+
+    `\n(Gezählt wird jeweils der erste Versuch.)\n${TOOLURL}`;
+}
+function renderLog(){
+  const ds=byDay();
+  $('#days').innerHTML=ds.length?ds.map(g=>`<div class="day"><span><b>${dayLabel(g.d)}</b><small>${hm(g.a)}–${hm(g.b)} Uhr</small></span><span><b>${g.ok} von ${g.n} richtig</b><small>${topList(g)}</small></span></div>`).join(''):'<p class="empty">Noch keine Aufgaben in den letzten 14 Tagen.</p>';
+  const t=reportText();
+  $('#waBtn').href='https://wa.me/?text='+encodeURIComponent(t);
+  $('#mailBtn').href='mailto:?subject='+encodeURIComponent(TOOL+': Übungsbericht')+'&body='+encodeURIComponent(t);
+}
+$('#shareBtn').addEventListener('click',async()=>{const t=reportText(),b=$('#shareBtn');
+  if(navigator.share){try{await navigator.share({title:TOOL+': Übungsbericht',text:t})}catch(e){}return}
+  try{await navigator.clipboard.writeText(t);b.textContent='Kopiert, jetzt einfügen'}catch(e){location.href=$('#mailBtn').href}
+});
+renderLog();
 let task=null,last=null,tries=0,done=false,nr=0;
 
 function renderTopics(){
@@ -432,6 +487,7 @@ function record(id,ok){
   const s=stats[id]||(stats[id]={n:0,ok:0}),T=stats._t||(stats._t={n:0,ok:0});
   s.n++;T.n++;if(ok){s.ok++;T.ok++;stats._s=(stats._s||0)+1}else stats._s=0;
   store.set('stats',stats);renderStats();
+  plog.push([Math.round(Date.now()/1000),id,ok?1:0]);if(plog.length>3000)plog.splice(0,plog.length-3000);store.set('log',plog);renderLog();
 }
 function newTask(){
   const ids=[...on];let id=pick(ids);
