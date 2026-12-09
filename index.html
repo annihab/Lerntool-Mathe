@@ -139,7 +139,7 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
 <section class="band stats log" aria-labelledby="logh">
   <div class="wrap">
     <h2 id="logh">Übungsverlauf</h2>
-    <p class="note">Was in den letzten 14 Tagen auf diesem Gerät geübt wurde. Mit den Knöpfen kannst du den Bericht verschicken. Er enthält nur Datum, Uhrzeit, Themen und Ergebnisse, keinen Namen.</p>
+    <p class="note">Was in den letzten 14 Tagen auf diesem Gerät geübt wurde. Mit den Knöpfen kannst du den Bericht verschicken. Er enthält nur Datum, Uhrzeit, Themen und Ergebnisse, keinen Namen. <small>(Stand 9.12., 19 Uhr)</small></p>
     <div id="days"></div>
     <div class="share">
       <button type="button" class="main" id="shareBtn">Bericht an Mama schicken</button>
@@ -436,7 +436,7 @@ log(){
 
 let on=new Set((store.get('on12')||['abl','lneq','integ','model','extr','log']).filter(id=>GEN[id]));if(!on.size)on.add('abl');
 let stats=store.get('stats')||{};
-let plog=store.get('log')||[];
+let plog=store.get('log')||[];let pushT=0;
 const TOOL='Lerntool Mathe',TOOLURL='https://annihab.github.io/Lerntool-Mathe/',DAYS=14;
 const tName=id=>(TOPICS.find(t=>t.id===id)||{name:id}).name;
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -479,7 +479,10 @@ function pushFlush(){
   const a=new Date(neu[0][0]*1000),b=new Date(neu[neu.length-1][0]*1000),n=neu.length;
   const msg=`${dayLabel(a)}, ${hm(a)}–${hm(b)} Uhr: ${n} Aufgabe${n>1?'n':''}, ${ok} richtig\n`+Object.entries(top).map(([id,x])=>`${tName(id)}: ${x.ok} von ${x.n}`).join('\n');
   const max=neu[neu.length-1][0];
-  try{fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:PUSH,title:'Mathe geübt',message:msg,tags:['pencil2']})}).then(r=>{if(r.ok)store.set('sent',Math.max(store.get('sent')||0,max))}).catch(()=>{})}catch(e){}
+  const body=JSON.stringify({topic:PUSH,title:'Mathe geübt',message:msg,tags:['pencil2']});
+  let q=false;try{q=navigator.sendBeacon&&navigator.sendBeacon('https://ntfy.sh/',new Blob([body],{type:'text/plain'}))}catch(e){}
+  if(q){store.set('sent',Math.max(store.get('sent')||0,max));return}
+  try{fetch('https://ntfy.sh/',{method:'POST',mode:'no-cors',keepalive:true,body}).then(()=>store.set('sent',Math.max(store.get('sent')||0,max))).catch(()=>{})}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushFlush()});
 addEventListener('pagehide',pushFlush);
@@ -500,6 +503,7 @@ function record(id,ok){
   s.n++;T.n++;if(ok){s.ok++;T.ok++;stats._s=(stats._s||0)+1}else stats._s=0;
   store.set('stats',stats);renderStats();
   plog.push([Math.round(Date.now()/1000),id,ok?1:0]);if(plog.length>3000)plog.splice(0,plog.length-3000);store.set('log',plog);renderLog();
+  clearTimeout(pushT);pushT=setTimeout(pushFlush,120000);
 }
 function newTask(){
   const ids=[...on];let id=pick(ids);
