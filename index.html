@@ -472,6 +472,18 @@ $('#shareBtn').addEventListener('click',async()=>{const t=reportText(),b=$('#sha
   try{await navigator.clipboard.writeText(t);b.textContent='Kopiert, jetzt einfügen'}catch(e){location.href=$('#mailBtn').href}
 });
 renderLog();
+const PUSH='lerntool-zy9w46a2wh';
+function pushFlush(){
+  const sent=store.get('sent')||0,neu=plog.filter(e=>e[0]>sent);if(!neu.length)return;
+  const top={};let ok=0;neu.forEach(([,id,o])=>{ok+=o;const x=top[id]||(top[id]={n:0,ok:0});x.n++;x.ok+=o});
+  const a=new Date(neu[0][0]*1000),b=new Date(neu[neu.length-1][0]*1000),n=neu.length;
+  const msg=`${dayLabel(a)}, ${hm(a)}–${hm(b)} Uhr: ${n} Aufgabe${n>1?'n':''}, ${ok} richtig\n`+Object.entries(top).map(([id,x])=>`${tName(id)}: ${x.ok} von ${x.n}`).join('\n');
+  const max=neu[neu.length-1][0];
+  try{fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:PUSH,title:'Mathe geübt',message:msg,tags:['pencil2']})}).then(r=>{if(r.ok)store.set('sent',Math.max(store.get('sent')||0,max))}).catch(()=>{})}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushFlush()});
+addEventListener('pagehide',pushFlush);
+setTimeout(pushFlush,3000);
 let task=null,last=null,tries=0,done=false,nr=0;
 
 function renderTopics(){
