@@ -85,6 +85,10 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
 .ci p{margin:0}.ci small{color:var(--soft)}.ci .face{font-size:28px;text-align:center}
 .ci button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border-radius:10px;cursor:pointer;border:2px solid var(--pen);background:transparent;color:var(--pen)}
 header .cd{font-weight:700;opacity:1}
+.lgs{display:inline-grid;grid-template-columns:repeat(5,auto);column-gap:8px;row-gap:2px;border-left:2px solid var(--pen);border-right:2px solid var(--pen);padding:4px 10px;margin:8px 0;font-weight:700;color:var(--pen);font-size:19px;white-space:nowrap}
+.lgs span{text-align:right}
+table.mx{display:inline-table;border-collapse:collapse;margin:6px 0;border-left:2px solid var(--soft);border-right:2px solid var(--soft);vertical-align:middle}
+table.mx td{padding:1px 8px;text-align:right;font-variant-numeric:tabular-nums}table.mx td.rs{border-left:1px solid var(--soft)}
 .log h2{margin-top:0}.log .day{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
 .log .day b{font-weight:700}.log .day small{color:var(--soft);display:block}.log .empty{color:var(--soft)}
 .log .share{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
@@ -148,7 +152,7 @@ header .cd{font-weight:700;opacity:1}
     <h2>Wo hakt es noch?</h2>
     <div class="rows" id="rows"></div>
     <button class="reset" id="reset" type="button">Statistik zurücksetzen</button>
-    <p class="note">Niveau: Oberstufe, Klasse 12. Eingeschaltet sind alle Themen der Klausur-Checkliste. „Zusatz“ und „Wiederholung“ (Mittelstufe) lassen sich oben dazuschalten. Kommazahlen mit Komma eingeben (z. B. 0,5), Brüche wie 4/3 gehen auch. Bei Rundungsaufgaben zählt die angegebene Zahl an Nachkommastellen. Gezählt wird immer der erste Versuch.</p>
+    <p class="note">Niveau: Oberstufe, Klasse 12. Eingeschaltet sind alle Themen der Klausur-Checkliste. „Zusatz“, „Buch“ (Extremwertprobleme, Gleichungssysteme) und „Wiederholung“ (Mittelstufe) lassen sich oben dazuschalten. Kommazahlen mit Komma eingeben (z. B. 0,5), Brüche wie 4/3 gehen auch. Bei Rundungsaufgaben zählt die angegebene Zahl an Nachkommastellen. Gezählt wird immer der erste Versuch.</p>
   </div>
 </section>
 
@@ -194,6 +198,8 @@ const TOPICS=[
  {id:'model',name:'Wachstumsmodell aus zwei Werten',lv:'Klausur'},
  {id:'log',name:'Verdopplungs- und Halbwertszeit',lv:'Zusatz'},
  {id:'integ',name:'Stammfunktion und Integral',lv:'Zusatz'},
+ {id:'extw',name:'Extremwertprobleme',lv:'Buch'},
+ {id:'lgs',name:'Lineare Gleichungssysteme',lv:'Buch'},
  {id:'pts',name:'Gleichung aus zwei Punkten',lv:'Wiederholung'},
  {id:'calc',name:'Funktionswerte berechnen',lv:'Wiederholung'},
  {id:'rate',name:'Wachstum oder Abnahme?',lv:'Wiederholung'},
@@ -211,13 +217,41 @@ const CHECK=[
  {t:'… Funktionen der Form p(x)·eˣ auf Nullstellen, Extrem- und Wendepunkte untersuchen.',ids:['kurv','extr'],b:'Satz vom Nullprodukt · Üben: S. 132 Nr. 4 b'},
  {h:'Wachstumsvorgänge modellieren'},
  {t:'… in Gleichungen der Form a·eᵏˣ = y eine der Variablen a, k, x, y berechnen.',ids:['aekx','lneq'],b:'Lernen: S. 55 Beisp. 2 b · Üben: S. 66 Nr. 7 e, 8 a, 9 a, b'},
- {t:'… Wachstumsvorgänge mit e-Funktionen modellieren.',ids:['model2','model'],b:'Lernen: S. 54 Beisp. 1, S. 55 Beisp. 2 b · Üben: S. 67 Nr. 13'}];
+ {t:'… Wachstumsvorgänge mit e-Funktionen modellieren.',ids:['model2','model'],b:'Lernen: S. 54 Beisp. 1, S. 55 Beisp. 2 b · Üben: S. 67 Nr. 13'},
+ {h:'Weitere Themen aus dem Buch (nicht auf der Checkliste)'},
+ {t:'… Extremwertprobleme lösen: Zielfunktion aufstellen, ableiten, Ränder prüfen.',ids:['extw'],b:'Buch S. 12–17'},
+ {t:'… lineare Gleichungssysteme mit dem Gauß-Verfahren lösen.',ids:['lgs'],b:'Buch S. 138–141'}];
 const E=Math.exp,ln=Math.log;
 const ek=(k,v='x')=>k===1?v:k===-1?'−'+v:fmt(k)+v;
 const ee=(k,v='x')=>`e<sup>${ek(k,v)}</sup>`;
 const fe=(a,k,n='f')=>`<span class="f">${n}(x) = ${a===1?'':a===-1?'−':fmt(a)+' · '}${ee(k)}</span>`;
 const lin=c=>c===0?'x':`(x ${c>0?'+':'−'} ${Math.abs(c)})`;
 const sgn=n=>n<0?`(${fmt(n)})`:fmt(n);
+const det=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const row3=(r,vn)=>{let first=true;return r.slice(0,3).map((c,j)=>{if(!c)return '<span></span>';const ab=Math.abs(c),t=(ab===1?'':fmt(ab))+vn[j];const o=first?(c<0?'−':'')+t:(c<0?'− ':'+ ')+t;first=false;return `<span>${o}</span>`}).join('')+`<span>=</span><span>${fmt(r[3])}</span>`};
+function gaussSteps(A0,vn){
+  const A=A0.map(r=>r.slice()),out=[],R=['I','II','III'];
+  const mx=()=>`<table class="mx">${A.map(r=>`<tr>${r.map((v,j)=>`<td${j===3?' class="rs"':''}>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(!(A[1][0]===0&&A[2][0]===0&&A[2][1]===0)){
+    out.push(`Als Matrix (Spalten ${vn.join(', ')} | rechte Seite): ${mx()}`);
+    for(let c=0;c<2;c++){
+      if(A[c][c]===0){const k=[1,2].find(i=>i>c&&A[i][c]!==0);[A[c],A[k]]=[A[k],A[c]];out.push(`Zeilen ${R[c]} und ${R[k]} tauschen: ${mx()}`)}
+      const ops=[];
+      for(let i=c+1;i<3;i++){if(A[i][c]===0)continue;const sg=A[c][c]<0?-1:1,f1=sg*A[c][c],f2=sg*A[i][c];
+        A[i]=A[i].map((v,j)=>rd(f1*v-f2*A[c][j],6));
+        const g=A[i].every(Number.isInteger)?A[i].reduce((p,q)=>gcd(p,q),0):1;if(g>1)A[i]=A[i].map(v=>v/g);
+        ops.push(`${R[i]} neu = ${f1===1?'':fmt(f1)+' · '}${R[i]} ${f2<0?'+':'−'} ${Math.abs(f2)===1?'':fmt(Math.abs(f2))+' · '}${R[c]}${g>1?` (danach durch ${g} geteilt)`:''}`)}
+      if(ops.length)out.push(`${ops.join('; ')}. Zeilenstufenform${c===0?' (erster Schritt)':''}: ${mx()}`);
+    }
+  }
+  const cf=(c,v)=>(c===1?'':c===-1?'−':fmt(c))+v;
+  const z=rd(A[2][3]/A[2][2],6),y=rd((A[1][3]-A[1][2]*z)/A[1][1],6),x=rd((A[0][3]-A[0][1]*y-A[0][2]*z)/A[0][0],6);
+  out.push(`Letzte Zeile: ${cf(A[2][2],vn[2])} = ${fmt(A[2][3])} → <b>${vn[2]} = ${fmt(z)}</b>.`,
+    `Mittlere Zeile: ${cf(A[1][1],vn[1])} ${A[1][2]<0?'−':'+'} ${fmt(Math.abs(A[1][2]))} · ${sgn(z)} = ${fmt(A[1][3])} → <b>${vn[1]} = ${fmt(y)}</b>.`,
+    `Erste Zeile: ${cf(A[0][0],vn[0])} ${A[0][1]<0?'−':'+'} ${fmt(Math.abs(A[0][1]))} · ${sgn(y)} ${A[0][2]<0?'−':'+'} ${fmt(Math.abs(A[0][2]))} · ${sgn(z)} = ${fmt(A[0][3])} → <b>${vn[0]} = ${fmt(x)}</b>.`);
+  return out;
+}
 const poly=cs=>{let s='';const n=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const d=n-i,ab=Math.abs(c);s+=s?(c<0?' − ':' + '):(c<0?'−':'');s+=(ab===1&&d>0?'':fmt(ab))+(d===0?'':d===1?'x':'x²')});return s||'0'};
 
 const GEN={
@@ -543,6 +577,63 @@ model2(){
    hint:`Wachstumsfaktor b = 1 ${C.g?'+':'−'} p/100, dann k = ln(b). Für c) erst durch N₀ teilen, dann ln.`,
    g:{fn:x=>n0*E(k*x),x0:0,x1:Math.max(T1,Math.ceil(t))+2,pts:[[T1,N1],[t,G]],line:G,hide:true,auto:1}};
 },
+extw(){
+  const mode=pick(['u','w','p']);
+  const strat=['<b>1. Größe:</b> Was soll maximal werden? Formel aufschreiben.','<b>2. Nebenbedingung:</b> Was ist vorgegeben?','<b>3. Zielfunktion:</b> Nebenbedingung einsetzen, sodass nur noch eine Variable übrig bleibt. Definitionsbereich angeben.','<b>4. Ableitung gleich 0</b> setzen, mit f″ prüfen.','<b>5. Ränder prüfen</b>, dann Ergebnis im Sachzusammenhang angeben.'];
+  if(mode==='u'){const U=pick([20,24,36,40,48,60]),x=U/4,A=x*x,h=U/2;
+    return {text:`Ein Rechteck hat den Umfang ${U} cm. Wie lang müssen die Seiten a und b sein, damit der Flächeninhalt maximal wird? Wie groß ist dieser?`,
+     fields:[{id:'a',label:'a =',ans:x,unit:'cm'},{id:'b',label:'b =',ans:x,unit:'cm'},{id:'A',label:'A max =',ans:A,unit:'cm²'}],
+     errs:[{f:'a',v:h,m:`${h} cm ist a + b zusammen (halber Umfang). Aus 2a + 2b = ${U} folgt b = ${h} − a.`},{f:'b',v:h,m:`${h} cm ist a + b zusammen. b = ${h} − a.`},
+      {f:'a',v:U/2/3,m:'Leite die Zielfunktion ab und setze A′(a) = 0.'},{f:'A',v:h*h,m:`Du hast (a + b)² gerechnet. Der Flächeninhalt ist a · b = ${fmt(x)} · ${fmt(x)}.`},{f:'A',v:U*U/4,m:`Rechne mit a = b = ${fmt(x)} cm: A = ${fmt(x)} · ${fmt(x)} = ${fmt(A)} cm².`}],
+     steps:[`Größe: A = a · b.`,`Nebenbedingung: 2a + 2b = ${U}, also b = ${h} − a.`,`Zielfunktion: A(a) = a · (${h} − a) = −a² + ${h}a mit 0 ≤ a ≤ ${h}.`,`A′(a) = −2a + ${h} = 0 → <b>a = ${fmt(x)}</b>. A″(a) = −2 < 0, also Maximum.`,`b = ${h} − ${fmt(x)} = <b>${fmt(x)}</b>. Ränder: A(0) = A(${h}) = 0. Das Maximum ist ein Quadrat mit A = <b>${fmt(A)} cm²</b>.`],
+     hint:'Nebenbedingung 2a + 2b = U nach b umstellen und in A = a · b einsetzen.',
+     g:{fn:t=>t*(h-t),x0:0,x1:h,pts:[[x,A]],hide:true,auto:1,cap:`Zielfunktion A(a) = a · (${h} − a). Der Punkt ist das Maximum.`}};}
+  if(mode==='w'){const L=pick([6,12,16,20,24,30,40]),x=L/4,y=L/2,A=x*y;
+    return {text:`Hannah möchte mit ${L} m Zaun ein rechteckiges Gehege direkt an einer Hauswand abgrenzen. An der Hauswand braucht sie keinen Zaun. Wie lang müssen die Seite x (senkrecht zur Wand) und die Seite y (parallel zur Wand) sein, damit die Fläche maximal wird?`,
+     fields:[{id:'x',label:'x =',ans:x,unit:'m'},{id:'y',label:'y =',ans:y,unit:'m'},{id:'A',label:'A max =',ans:A,unit:'m²'}],
+     errs:[{f:'x',v:L/3,m:'Drei gleich lange Seiten sind nicht die beste Lösung. Stelle die Zielfunktion auf und leite ab.'},{f:'y',v:L/3,m:'Drei gleich lange Seiten sind nicht die beste Lösung. Stelle die Zielfunktion auf und leite ab.'},
+      {f:'x',v:L/2,m:`Vertauscht? x ist die Seite senkrecht zur Wand. Es gibt zwei davon: 2x + y = ${L}.`},{f:'y',v:L/4,m:`Vertauscht? Die Seite y parallel zur Wand gibt es nur einmal: y = ${L} − 2x.`},{f:'A',v:L*L/9,m:'Das ist die Fläche bei drei gleichen Seiten. Rechne mit deinem x und y aus der Ableitung.'},{f:'A',v:L*L/16,m:`Das ist ein Quadrat. Am Haus ist das nicht optimal: A = ${fmt(x)} · ${fmt(y)}.`}],
+     steps:[`Größe: A = x · y.`,`Nebenbedingung: Zwei Seiten x und eine Seite y: 2x + y = ${L}, also y = ${L} − 2x.`,`Zielfunktion: A(x) = x · (${L} − 2x) = −2x² + ${L}x mit 0 ≤ x ≤ ${fmt(L/2)}.`,
+      `A′(x) = −4x + ${L} = 0 → <b>x = ${fmt(x)}</b>. A″(x) = −4 < 0, also Maximum.`,`y = ${L} − 2 · ${fmt(x)} = <b>${fmt(y)}</b>. Ränder: A(0) = A(${fmt(L/2)}) = 0. A max = ${fmt(x)} · ${fmt(y)} = <b>${fmt(A)} m²</b>.`],
+     hint:`An der Wand fehlt eine Seite: 2x + y = ${L}. Nach y umstellen, in A = x · y einsetzen, ableiten.`,
+     g:{fn:t=>t*(L-2*t),x0:0,x1:L/2,pts:[[x,A]],hide:true,auto:1,cap:`Zielfunktion A(x) = x · (${L} − 2x). Der Punkt ist das Maximum.`}};}
+  const o=pick([{a:1,s:'',u:1},{a:1,s:'',u:2},{a:0.5,s:'1/2',u:2},{a:1/3,s:'1/3',u:3},{a:0.25,s:'1/4',u:2},{a:2,s:'2',u:1}]),a=o.a,u=o.u,c=3*a*u*u,A=u*(c-a*u*u),N=Math.sqrt(c/a);
+  const fa=o.s?`−${o.s}x²`:'−x²';
+  return {text:`Gegeben ist <span class="f">f(x) = ${fa} + ${fmt(c)}</span>. Der Punkt P(u | f(u)) liegt im ersten Quadranten auf dem Graphen. Zusammen mit O(0 | 0), (u | 0) und (0 | f(u)) bildet er ein Rechteck.<br>Für welches u wird der Flächeninhalt maximal? Wie groß ist er?`,
+   fields:[{id:'u',label:'u =',ans:u},{id:'A',label:'A max =',ans:A,tol:0.01}],
+   errs:[{f:'u',v:N,m:`Das ist die Nullstelle von f, also der rechte Rand des Definitionsbereichs. Dort ist das Rechteck flach (A = 0).`},{f:'u',v:c/(3*a),m:`Du hast u² = ${fmt(c/(3*a))} berechnet. Zieh noch die Wurzel: u = ${fmt(u)}.`},
+    {f:'u',v:Math.sqrt(c/(2*a)),m:`Die Ableitung von ${o.s?o.s+'·':''}u³ ist ${o.s?o.s+'·':''}3u², nicht 2u². Rechne A′(u) nach.`},
+    {f:'A',v:c-a*u*u,m:`Das ist nur die Höhe f(u). Der Flächeninhalt ist Breite mal Höhe: A = u · f(u).`},{f:'A',v:c*u,m:`Du hast f(u) = ${fmt(c)} gesetzt. Richtig ist f(${u}) = ${fmt(c-a*u*u)}, also A = ${u} · ${fmt(c-a*u*u)}.`}],
+   steps:[`Größe: A = Breite · Höhe = u · f(u).`,`Nebenbedingung: P liegt auf dem Graphen, die Höhe ist f(u).`,`Zielfunktion: A(u) = u · (${fa.replace('x','u')} + ${fmt(c)}) = ${fa.replace('x²','u³')} + ${fmt(c)}u. Definitionsbereich: 0 ≤ u ≤ ${fmt(N,2)} (Nullstelle von f).`,
+    `A′(u) = −${3*a===1?'':fmt(3*a)}u² + ${fmt(c)} = 0 → u² = ${fmt(c/(3*a))} → <b>u = ${u}</b> (die negative Lösung liegt nicht im Definitionsbereich). A″(${u}) < 0, also Maximum.`,
+    `A(${u}) = ${u} · f(${u}) = ${u} · ${fmt(c-a*u*u)} = <b>${fmt(A)}</b>. Ränder: A(0) = 0 und A(${fmt(N,2)}) = 0, also ist das globale Maximum gefunden.`],
+   hint:'A(u) = u · f(u) aufstellen, ableiten, A′(u) = 0 setzen. Nur die positive Lösung passt.',
+   g:{fn:t=>-a*t*t+c,fn2:t=>t*(c-a*t*t),x0:0,x1:N,pts:[[u,c-a*u*u]],area:[0,u],hide:true,auto:1,cap:'Blau: f, rot gestrichelt: die Zielfunktion A(u). Der Punkt ist P.'}};
+},
+lgs(){
+  const mode=pick(['zsf','voll','voll','preis','parabel']);const V=['x','y','z'];
+  let M,s,txt,lab=V,unit='',tol;
+  const nz=()=>pick([1,1,2,3,-1,-2,4,-3]);
+  if(mode==='zsf'){s=[ri(-3,5),ri(-3,5),ri(-3,5)];M=[[nz(),nz(),nz()],[0,nz(),nz()],[0,0,nz()]]}
+  else if(mode==='voll'){s=[ri(-3,4),ri(-3,4),ri(-3,4)];do{M=[[pick([1,1,2,-1]),ri(-3,3),ri(-3,3)],[ri(-3,3),ri(-3,3),ri(-3,3)],[ri(-3,3),ri(-3,3),ri(-3,3)]]}while(Math.abs(det(M))<1||M.some(r=>r.every(v=>!v))||M[1][0]===0&&M[2][0]===0)}
+  else if(mode==='preis'){s=[ri(15,35)/10,ri(8,20)/10,ri(12,30)/10];do{M=[[ri(1,3),ri(0,3),ri(1,3)],[ri(0,3),ri(1,3),ri(1,2)],[ri(1,2),ri(1,3),ri(0,2)]]}while(Math.abs(det(M))<1);lab=['Kaffee','Wasser','Eistee'];unit='€';tol=0.006}
+  else{const a=pick([1,-1,2,-2,0.5]),b=ri(-4,4),c=ri(-5,5);s=[a,b,c];let xs;do{xs=[ri(-3,3),ri(-3,3),ri(-3,3)].sort((p,q)=>p-q)}while(xs[0]===xs[1]||xs[1]===xs[2]);M=xs.map(x=>[x*x,x,1]);lab=['a','b','c'];s.xs=xs}
+  const d=M.map(r=>rd(r[0]*s[0]+r[1]*s[1]+r[2]*s[2],6)),A=M.map((r,i)=>[...r,d[i]]),vn=mode==='parabel'?['a','b','c']:V;
+  const sys=`<span class="lgs">${A.map(r=>row3(r,vn)).join('')}</span>`;
+  if(mode==='zsf')txt=`Das Gleichungssystem ist schon in Zeilenstufenform. Bestimme die Lösung.<br>${sys}`;
+  else if(mode==='voll')txt=`Bringe das Gleichungssystem mit dem Gauß-Verfahren in Zeilenstufenform und bestimme die Lösung.<br>${sys}`;
+  else if(mode==='preis')txt=`Drei Kassenzettel aus dem Café:<br>${M.map((r,i)=>`Zettel ${i+1}: ${r.map((n,j)=>n?`${n} × ${lab[j]}`:'').filter(Boolean).join(', ')} kosten zusammen <b>${fmt(d[i],2)} €</b>.`).join('<br>')}<br>Stelle ein Gleichungssystem auf und bestimme die Einzelpreise (x = Kaffee, y = Wasser, z = Eistee).`;
+  else txt=`Der Graph einer quadratischen Funktion <span class="f">f(x) = ax² + bx + c</span> geht durch die Punkte ${s.xs.map((x,i)=>`<b>${'ABC'[i]}(${fmt(x)} | ${fmt(d[i])})</b>`).join(', ')}.<br>Stelle ein Gleichungssystem auf und bestimme a, b und c.`;
+  const G=gaussSteps(A,vn);
+  const steps=[...(mode==='preis'?[`Gleichungssystem: ${sys}`]:mode==='parabel'?[`Jeden Punkt in f(x) = ax² + bx + c einsetzen: ${sys}`]:[]),...G,`Probe: Setze ${vn.map((v,i)=>`${v} = ${fmt(s[i])}`).join(', ')} in alle drei Gleichungen ein ✓`];
+  const fields=vn.map((v,i)=>({id:'v'+i,label:mode==='preis'?`${lab[i]} (${v}) =`:`${v} =`,ans:s[i],neg:1,unit,tol}));
+  const errs=[];vn.forEach((v,i)=>{if(s[i])errs.push({f:'v'+i,v:-s[i],m:`Vorzeichenfehler bei ${v}. Prüfe beim Rückwärts-Einsetzen, ob du beim Umstellen das Vorzeichen gewechselt hast.`})});
+  return {text:txt,fields,errs,steps,
+   hint:mode==='zsf'?'Von unten nach oben: Aus der letzten Zeile z, dann in die mittlere einsetzen für y, dann oben x.':'Mit Zeile I in Zeile II und III die erste Variable eliminieren, dann mit der neuen Zeile II in Zeile III die zweite. Danach von unten nach oben einsetzen.',
+   probe:val=>{const u=vn.map((_,i)=>val['v'+i]),bad=A.map((r,i)=>[i,rd(r[0]*u[0]+r[1]*u[1]+r[2]*u[2],4),r[3]]).filter(([,l,r])=>Math.abs(l-r)>0.011);
+     return bad.length?`Probe mit deinen Werten: ${bad.map(([i,l,r])=>`In Gleichung ${['I','II','III'][i]} kommt ${fmt(l)} heraus statt ${fmt(r)}.`).join(' ')}`:''},
+   g:mode==='parabel'?{fn:x=>s[0]*x*x+s[1]*x+s[2],x0:Math.min(-4,s.xs[0]-1),x1:Math.max(4,s.xs[2]+1),pts:s.xs.map((x,i)=>[x,d[i]]),dots:1,lab:1,hide:true,auto:1,ycap:20,cap:'Die Parabel durch die drei Punkte.'}:null};
+},
 calc(){
   const a=pick([2,3,4,5,10,0.5]),b=pick([2,3,0.5,10]);
   let x=Math.random()<.3?-ri(1,2):ri(1,4); if(b===10&&x>3)x=3;
@@ -793,6 +884,7 @@ function check(){
       if(e)return e.m;
       if(!r.f.opts&&r.f.ans!==0&&Math.abs(r.v-r.f.ans)/Math.abs(r.f.ans)<0.05)return `${fmt(r.v)} ist ganz nah dran. Wahrscheinlich hast du zu früh gerundet. Rechne mit allen Nachkommastellen und runde erst ganz am Ende.`;
       return r.f.opts?`Deine Auswahl bei „${r.f.label}“ stimmt nicht.`:`Bei „${r.f.label}“ stimmt ${fmt(r.v)} noch nicht. Vergleiche deine Rechnung mit dem Lösungsweg unten, Schritt für Schritt.`});
+    if(task.probe){const pm=task.probe(Object.fromEntries(res.map(r=>[r.f.id,r.v])));if(pm)msgs.push(pm)}
     fb.className='fb bad';
     fb.innerHTML=`<h3>Noch nicht ganz</h3><ul>${msgs.map(m=>`<li>${m}</li>`).join('')}</ul>${tries<2?'Probier es noch einmal! Wenn du nicht weiterkommst, öffne den Lösungsweg.':'Schau dir den Lösungsweg an und gib dann die richtige Lösung ein.'}${stepsHtml(tries>=2)}`;
   }
@@ -801,6 +893,7 @@ function check(){
 
 function draw(){
   const s=$('#g'),W=s.clientWidth,H=s.clientHeight;if(!W||!task)return;
+  if(!task.g){s.innerHTML='';$('#gc').textContent='Zu dieser Aufgabe gibt es keinen Graphen. Rechne auf Papier mit.';return}
   const g=task.g,show=!g.hide||done,lab=g.lab||done,m={l:48,r:16,t:16,b:32};
   const fn=g.fn||(x=>g.a*g.b**x),x0=g.x0,x1=g.x1;
   let top,bot=0;
