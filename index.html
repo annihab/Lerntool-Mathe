@@ -80,6 +80,11 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
 .reset{font:inherit;font-size:15px;background:none;border:0;color:var(--pen);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.fig{min-height:290px}.row{grid-template-columns:minmax(0,1fr) 5em}.row .bar{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+.check h3{font:400 24px/1.1 "Patrick Hand",cursive;margin:20px 0 6px;color:var(--pen)}
+.ci{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);max-width:900px}
+.ci p{margin:0}.ci small{color:var(--soft)}.ci .face{font-size:28px;text-align:center}
+.ci button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border-radius:10px;cursor:pointer;border:2px solid var(--pen);background:transparent;color:var(--pen)}
+header .cd{font-weight:700;opacity:1}
 .log h2{margin-top:0}.log .day{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
 .log .day b{font-weight:700}.log .day small{color:var(--soft);display:block}.log .empty{color:var(--soft)}
 .log .share{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
@@ -94,6 +99,7 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
     <div>
       <h1>Exponentialfunktionen üben</h1>
       <p>Immer neue Aufgaben. Wenn etwas nicht stimmt, siehst du genau, wo der Fehler steckt.</p>
+      <p class="cd" id="countdown"></p>
     </div>
     <div class="score" aria-live="polite">
       <span class="chip">Richtig: <b id="sOk">0</b> von <b id="sN">0</b></span>
@@ -127,19 +133,29 @@ svg .wait{fill:var(--soft);font:400 22px "Patrick Hand",cursive}
   </div>
 </main>
 
+<section class="band stats check" aria-labelledby="checkh">
+  <div class="wrap">
+    <h2 id="checkh">Checkliste zur 2. Klausur (17.12.)</h2>
+    <p class="note" style="margin-top:0">Ich kann … Der Smiley zeigt, wie gut es hier schon klappt. Mit „Üben“ bekommst du nur Aufgaben zu diesem Punkt.</p>
+    <div id="checkRows"></div>
+    <div class="btns"><button type="button" class="main" id="allK">Alle Klausurthemen mischen</button></div>
+    <p class="note">Der Punkt „CAS-App“ ist hier nicht dabei. Den übst du am besten direkt in der App (Video im Moodle-Kurs).</p>
+  </div>
+</section>
+
 <section class="band stats">
   <div class="wrap">
     <h2>Wo hakt es noch?</h2>
     <div class="rows" id="rows"></div>
     <button class="reset" id="reset" type="button">Statistik zurücksetzen</button>
-    <p class="note">Niveau: Oberstufe (Klasse 11 bis 13): e-Funktion, Ableitung, Integral, ln. Die Themen „Wiederholung“ (Mittelstufe) sind zuerst ausgeschaltet und lassen sich oben dazuschalten. Kommazahlen mit Komma eingeben (z. B. 0,5), Brüche wie 4/3 gehen auch. Bei Rundungsaufgaben zählt die angegebene Zahl an Nachkommastellen. Gezählt wird immer der erste Versuch.</p>
+    <p class="note">Niveau: Oberstufe, Klasse 12. Eingeschaltet sind alle Themen der Klausur-Checkliste. „Zusatz“ und „Wiederholung“ (Mittelstufe) lassen sich oben dazuschalten. Kommazahlen mit Komma eingeben (z. B. 0,5), Brüche wie 4/3 gehen auch. Bei Rundungsaufgaben zählt die angegebene Zahl an Nachkommastellen. Gezählt wird immer der erste Versuch.</p>
   </div>
 </section>
 
 <section class="band stats log" aria-labelledby="logh">
   <div class="wrap">
     <h2 id="logh">Übungsverlauf</h2>
-    <p class="note">Was in den letzten 14 Tagen auf diesem Gerät geübt wurde. Mit den Knöpfen kannst du den Bericht verschicken. Er enthält nur Datum, Uhrzeit, Themen und Ergebnisse, keinen Namen. <small>(Stand 9.12., 19 Uhr)</small></p>
+    <p class="note">Was in den letzten 14 Tagen auf diesem Gerät geübt wurde. Mit den Knöpfen kannst du den Bericht verschicken. Er enthält nur Datum, Uhrzeit, Themen und Ergebnisse, keinen Namen. <small>(Stand 10.12.)</small></p>
     <div id="days"></div>
     <div class="share">
       <button type="button" class="main" id="shareBtn">Bericht an Mama schicken</button>
@@ -165,24 +181,44 @@ function parse(s){s=String(s||'').trim().replace(/^[a-zA-Z]\s*(\(\s*-?\d*\s*\))?
 const nice=v=>{const p=10**Math.floor(Math.log10(v)),n=v/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p};
 
 const TOPICS=[
- {id:'abl',name:'e-Funktionen ableiten',lv:'Oberstufe'},
- {id:'lneq',name:'Gleichungen mit ln lösen',lv:'Oberstufe'},
- {id:'integ',name:'Stammfunktion und Integral',lv:'Oberstufe'},
- {id:'model',name:'Wachstumsmodell N(t) = N₀·eᵏᵗ',lv:'Oberstufe'},
- {id:'extr',name:'Extrempunkte',lv:'Oberstufe'},
- {id:'log',name:'Verdopplungs- und Halbwertszeit',lv:'Oberstufe'},
+ {id:'egrund',name:'e-Funktion ableiten, Zahl e',lv:'Klausur'},
+ {id:'trans',name:'Graph verschieben und spiegeln',lv:'Klausur'},
+ {id:'kette',name:'Kettenregel',lv:'Klausur'},
+ {id:'prod',name:'Produktregel',lv:'Klausur'},
+ {id:'abl',name:'Ableiten gemischt',lv:'Klausur'},
+ {id:'kurv',name:'p(x)·eˣ: Nullstellen, Extrem- und Wendestellen',lv:'Klausur'},
+ {id:'extr',name:'Extrempunkte',lv:'Klausur'},
+ {id:'aekx',name:'a·eᵏˣ = y nach a, k, x oder y auflösen',lv:'Klausur'},
+ {id:'lneq',name:'Gleichungen mit ln lösen',lv:'Klausur'},
+ {id:'model2',name:'Wachstum modellieren',lv:'Klausur'},
+ {id:'model',name:'Wachstumsmodell aus zwei Werten',lv:'Klausur'},
+ {id:'log',name:'Verdopplungs- und Halbwertszeit',lv:'Zusatz'},
+ {id:'integ',name:'Stammfunktion und Integral',lv:'Zusatz'},
  {id:'pts',name:'Gleichung aus zwei Punkten',lv:'Wiederholung'},
  {id:'calc',name:'Funktionswerte berechnen',lv:'Wiederholung'},
  {id:'rate',name:'Wachstum oder Abnahme?',lv:'Wiederholung'},
  {id:'text',name:'Gleichung aus Textaufgabe',lv:'Wiederholung'},
  {id:'graph',name:'Graph ablesen',lv:'Wiederholung'},
  {id:'eq',name:'Exponentialgleichungen lösen',lv:'Wiederholung'}];
+const KLAUSUR=TOPICS.filter(t=>t.lv==='Klausur').map(t=>t.id);
+const CHECK=[
+ {h:'e-Funktionen'},
+ {t:'… die natürliche Exponentialfunktion ableiten und kenne die Zahl e mit 3 Nachkommastellen auswendig.',ids:['egrund'],b:'Lernen: S. 40 · Üben: S. 66 Nr. 1'},
+ {t:'… den Term so verändern, dass der Graph parallel zu den Achsen verschoben und an den Achsen gespiegelt wird.',ids:['trans'],b:'Üben: S. 66 Nr. 2 a, b'},
+ {h:'Ableitungsregeln'},
+ {t:'… Verknüpfungen der e-Funktion mit linearen Funktionen mit der Kettenregel ableiten.',ids:['kette','abl'],b:'Lernen: S. 45 · Üben: S. 66 Nr. 3, 4, 5'},
+ {t:'… Produkte von Funktionen mit der Produktregel ableiten.',ids:['prod','abl'],b:'Lernen: S. 47 Beispiel 1 · Üben: S. 66 Nr. 5'},
+ {t:'… Funktionen der Form p(x)·eˣ auf Nullstellen, Extrem- und Wendepunkte untersuchen.',ids:['kurv','extr'],b:'Satz vom Nullprodukt · Üben: S. 132 Nr. 4 b'},
+ {h:'Wachstumsvorgänge modellieren'},
+ {t:'… in Gleichungen der Form a·eᵏˣ = y eine der Variablen a, k, x, y berechnen.',ids:['aekx','lneq'],b:'Lernen: S. 55 Beisp. 2 b · Üben: S. 66 Nr. 7 e, 8 a, 9 a, b'},
+ {t:'… Wachstumsvorgänge mit e-Funktionen modellieren.',ids:['model2','model'],b:'Lernen: S. 54 Beisp. 1, S. 55 Beisp. 2 b · Üben: S. 67 Nr. 13'}];
 const E=Math.exp,ln=Math.log;
 const ek=(k,v='x')=>k===1?v:k===-1?'−'+v:fmt(k)+v;
 const ee=(k,v='x')=>`e<sup>${ek(k,v)}</sup>`;
 const fe=(a,k,n='f')=>`<span class="f">${n}(x) = ${a===1?'':a===-1?'−':fmt(a)+' · '}${ee(k)}</span>`;
 const lin=c=>c===0?'x':`(x ${c>0?'+':'−'} ${Math.abs(c)})`;
 const sgn=n=>n<0?`(${fmt(n)})`:fmt(n);
+const poly=cs=>{let s='';const n=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const d=n-i,ab=Math.abs(c);s+=s?(c<0?' − ':' + '):(c<0?'−':'');s+=(ab===1&&d>0?'':fmt(ab))+(d===0?'':d===1?'x':'x²')});return s||'0'};
 
 const GEN={
 abl(){
@@ -298,6 +334,214 @@ extr(){
     max?`f′ wechselt das Vorzeichen von + nach −: <b>Hochpunkt</b>. (Oder: f″(${fmt(xE)}) < 0.)`:`f′ wechselt das Vorzeichen von − nach +: <b>Tiefpunkt</b>. (Oder: f″(${fmt(xE)}) > 0.)`],
    hint:`f′ mit der Produktregel bilden, ${ee(s)} ausklammern und den Satz vom Nullprodukt benutzen: e hoch irgendwas ist nie 0.`,
    g:{fn:x=>(x+c)*E(s*x),x0:xE-3,x1:xE+3,pts:[[xE,yE]],hide:true,auto:1}};
+},
+egrund(){
+  if(Math.random()<.5){
+    const a=pick([2,3,4,5,-2,-3,0.5]),b=pick([1,2,3,-1,-2]),c=pick([1,2,3,4,5,-2,-4]),p=2*b;
+    const errs=[
+     {f:'m',v:-a,m:`Vorzeichen! Der Faktor ${fmt(a)} vor e<sup>x</sup> bleibt beim Ableiten genau so stehen.`},
+     {f:'m',v:0,m:`e<sup>x</sup> fällt beim Ableiten nicht weg. Die e-Funktion ist ihre eigene Ableitung: (e<sup>x</sup>)′ = e<sup>x</sup>. Also bleibt ${fmt(a)} · e<sup>x</sup> stehen.`},
+     {f:'p',v:b,m:`Potenzregel: (x²)′ = 2x. Die Hochzahl 2 kommt als Faktor nach vorne: p = 2 · ${sgn(b)} = ${fmt(p)}.`},
+     {f:'p',v:-p,m:`Vorzeichen! 2 · ${sgn(b)} = ${fmt(p)}.`},
+     {f:'s',v:a+c,m:`Die Zahl ${fmt(c)} am Ende ist eine Konstante. Konstanten fallen beim Ableiten weg. Setze 0 in f′(x) = ${fmt(a)} · e<sup>x</sup> + ${fmt(p)}x ein.`},
+     {f:'s',v:0,m:`Achtung: e<sup>0</sup> = 1, nicht 0! Also f′(0) = ${fmt(a)} · 1 + 0 = ${fmt(a)}.`},
+     {f:'s',v:a*Math.E,m:`e<sup>0</sup> ist 1, nicht e. Jede Zahl hoch 0 ergibt 1.`},
+     {f:'s',v:a+p,m:`Du hast x = 1 eingesetzt. Gefragt ist f′(0): ${fmt(a)} · e<sup>0</sup> + ${fmt(p)} · 0 = ${fmt(a)}.`}];
+    const term=`${a===1?'':fmt(a)+' · '}e<sup>x</sup> ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}x² ${c<0?'−':'+'} ${Math.abs(c)}`;
+    return {text:`Gegeben ist <span class="f">f(x) = ${term}</span>.<br>Bestimme die Ableitung in der Form <span class="f">f′(x) = m · e<sup>x</sup> + p · x</span> und berechne f′(0).`,
+     fields:[{id:'m',label:'m =',ans:a,neg:1},{id:'p',label:'p =',ans:p,neg:1},{id:'s',label:'f′(0) =',ans:a,neg:1}],errs,
+     steps:[`Die e-Funktion ist ihre eigene Ableitung: (e<sup>x</sup>)′ = e<sup>x</sup>. Der Faktor ${fmt(a)} bleibt stehen: <b>m = ${fmt(a)}</b>.`,
+      `Potenzregel: (${fmt(b)}x²)′ = 2 · ${sgn(b)} · x = ${fmt(p)}x, also <b>p = ${fmt(p)}</b>.`,
+      `Die Konstante ${fmt(c)} fällt weg. f′(x) = ${fmt(a)} · e<sup>x</sup> ${p<0?'−':'+'} ${Math.abs(p)}x.`,
+      `f′(0) = ${fmt(a)} · e<sup>0</sup> + ${fmt(p)} · 0 = ${fmt(a)} · 1 = <b>${fmt(a)}</b>.`],
+     hint:'(eˣ)′ = eˣ, (x²)′ = 2x, eine Zahl allein fällt weg. Und e⁰ = 1.',
+     g:{fn:x=>a*E(x)+b*x*x+c,fn2:x=>a*E(x)+p*x,x0:-3,x1:2,pts:[[0,a]],hide:true,auto:1,ycap:30,cap:'Blau: f, rot gestrichelt: f′. Der Punkt zeigt f′(0).'}};
+  }
+  const a=pick([2,3,4,5,0.5,-2,1.5]),s=rd(a*Math.E,2),et=2.718;
+  const errs=[
+   {f:'e',v:2.178,m:`Zahlendreher! e ≈ 2,718 (Merkhilfe: 2,7 und dann 18, wie „18 Jahre“).`},
+   {f:'e',v:3.142,m:`Das ist π. Die Eulersche Zahl ist e ≈ 2,718.`},
+   {f:'e',v:2.719,m:`Fast! e = 2,71828… Die vierte Nachkommastelle ist eine 2, also wird abgerundet: 2,718.`},
+   {f:'e',v:2.72,m:`Gefragt sind drei Nachkommastellen: e ≈ 2,718.`},{f:'e',v:2.7,m:`Gefragt sind drei Nachkommastellen: e ≈ 2,718.`},{f:'e',v:2.71,m:`Gefragt sind drei Nachkommastellen: e ≈ 2,718.`},
+   {f:'s',v:a,m:`Du hast e<sup>1</sup> = 1 gerechnet. Aber e<sup>1</sup> = e ≈ 2,718. Erst e<sup>0</sup> ist 1. Also f′(1) = ${fmt(a)} · e ≈ ${fmt(s,2)}.`},
+   {f:'s',v:Math.E,m:`Der Faktor ${fmt(a)} bleibt beim Ableiten stehen: f′(x) = ${fmt(a)} · e<sup>x</sup>.`},
+   {f:'s',v:0,m:`Die Ableitung von e<sup>x</sup> ist nicht 0, sondern wieder e<sup>x</sup>.`}];
+  return {text:`a) Gib die Eulersche Zahl e auf drei Nachkommastellen an (ohne Taschenrechner).<br>b) Gegeben ist <span class="f">f(x) = ${fmt(a)} · e<sup>x</sup></span>. Bestimme die Steigung des Graphen an der Stelle x = 1 (zwei Nachkommastellen).`,
+   fields:[{id:'e',label:'a) e ≈',ans:et,tol:0.0004},{id:'s',label:'b) f′(1) ≈',ans:s,tol:0.011,neg:1}],errs,
+   steps:[`e = 2,71828… also <b>e ≈ 2,718</b>. Merkhilfe: „2,7 und 18“.`,`Die e-Funktion ist ihre eigene Ableitung: f′(x) = ${fmt(a)} · e<sup>x</sup>.`,
+    `Steigung bei x = 1: f′(1) = ${fmt(a)} · e<sup>1</sup> = ${fmt(a)} · e ≈ <b>${fmt(s,2)}</b>.`],
+   hint:'Die Ableitung von eˣ ist eˣ. Die Steigung an einer Stelle ist der Wert der Ableitung dort.',
+   g:{fn:x=>a*E(x),fn2:x=>a*Math.E*x,x0:-2,x1:2,pts:[[1,a*Math.E]],hide:true,auto:1,cap:'Blau: f, rot gestrichelt: Tangente bei x = 1 mit Steigung f′(1).'}};
+},
+trans(){
+  let a=pick([1,1,-1]),b=pick([1,1,-1]),d=pick([-3,-2,-1,0,1,2,3]),c=pick([-3,-2,-1,0,1,2,3,4]);
+  if(a===1&&b===1&&!d&&!c)c=2;
+  const h=-b*d,ops=[];
+  if(a<0)ops.push('an der <b>x-Achse</b> gespiegelt');if(b<0)ops.push('an der <b>y-Achse</b> gespiegelt');
+  if(d)ops.push(`um ${Math.abs(d)} nach <b>${d>0?'rechts':'links'}</b> verschoben`);if(c)ops.push(`um ${Math.abs(c)} nach <b>${c>0?'oben':'unten'}</b> verschoben`);
+  const hx=(bb,hh)=>`${bb<0?'−x':'x'}${hh?` ${hh<0?'−':'+'} ${Math.abs(hh)}`:''}`;
+  const gt=`${a<0?'−':''}e<sup>${hx(b,h)}</sup>${c?` ${c<0?'−':'+'} ${Math.abs(c)}`:''}`;
+  const errs=[
+   {f:'a',v:-a,m:a<0?`Spiegeln an der x-Achse heißt: alle y-Werte bekommen ein Minus. Das Minus steht also <b>vor</b> dem e: a = −1.`:b<0?`Du hast die Spiegelung an der y-Achse vor das e geschrieben. An der y-Achse spiegeln heißt: x durch −x ersetzen. Das Minus gehört in die Hochzahl, a bleibt 1.`:`Hier wird nicht an der x-Achse gespiegelt, also bleibt a = 1.`},
+   {f:'b',v:-b,m:b<0?`Spiegeln an der y-Achse heißt: x durch −x ersetzen. Das Minus kommt in die Hochzahl: b = −1.`:a<0?`Die Spiegelung an der x-Achse ändert die y-Werte: Minus vor das e, nicht vor das x. Also b = 1.`:`Hier wird nicht an der y-Achse gespiegelt, also bleibt b = 1.`},
+   {f:'h',v:-h,m:`Richtung verwechselt! Verschieben um ${Math.abs(d)} nach ${d>0?'rechts':'links'} heißt: x durch (x ${d>0?'−':'+'} ${Math.abs(d)}) ersetzen. Nach rechts gibt ein Minus, nach links ein Plus.${b<0?` Mit der Spiegelung: e<sup>−(x ${d>0?'−':'+'} ${Math.abs(d)})</sup> = e<sup>${hx(-1,h)}</sup>.`:''}`},
+   {f:'c',v:-c,m:`Nach oben verschieben heißt + , nach unten − . Hier: c = ${fmt(c)}.`}];
+  if(c&&c!==h)errs.push({f:'h',v:c,m:`Die Verschiebung nach ${c>0?'oben':'unten'} gehört nicht in die Hochzahl, sondern hinten an den Term: + c.`});
+  if(d&&d!==c)errs.push({f:'c',v:d,m:`Die Verschiebung nach ${d>0?'rechts':'links'} gehört in die Hochzahl (h), nicht nach hinten. c ist nur die Verschiebung nach oben oder unten.`});
+  if(c)errs.push({f:'c',v:0,m:`Die Verschiebung um ${Math.abs(c)} nach ${c>0?'oben':'unten'} fehlt: c = ${fmt(c)}.`});
+  let cur='e<sup>x</sup>';const steps=[];
+  if(a<0||b<0){cur=`${a<0?'−':''}e<sup>${b<0?'−x':'x'}</sup>`;steps.push(`Spiegeln: ${a<0?'an der x-Achse kommt ein Minus vor das e':''}${a<0&&b<0?', ':''}${b<0?'an der y-Achse wird x durch −x ersetzt':''}. Ergebnis: ${cur}.`)}
+  if(d){cur=`${a<0?'−':''}e<sup>${b<0?'−':''}${b<0?'(':''}x ${d>0?'−':'+'} ${Math.abs(d)}${b<0?')':''}</sup>`;steps.push(`Um ${Math.abs(d)} nach ${d>0?'rechts':'links'}: x durch (x ${d>0?'−':'+'} ${Math.abs(d)}) ersetzen: ${cur}${b<0?` = ${a<0?'−':''}e<sup>${hx(-1,h)}</sup>`:''}.`)}
+  if(c)steps.push(`Um ${Math.abs(c)} nach ${c>0?'oben':'unten'}: ${c>0?'+':'−'} ${Math.abs(c)} hinten anhängen.`);
+  steps.push(`Also <span class="f">g(x) = ${gt}</span>: <b>a = ${fmt(a)}, b = ${fmt(b)}, h = ${fmt(h)}, c = ${fmt(c)}</b>. Die waagerechte Asymptote liegt bei y = ${fmt(c)}.`);
+  return {text:`Der Graph von <span class="f">f(x) = e<sup>x</sup></span> wird zuerst ${ops.join(', dann ')}.<br>Gib die neue Funktion in der Form <span class="f">g(x) = a · e<sup>b·x + h</sup> + c</span> an.`,
+   fields:[{id:'a',label:'a =',ans:a,neg:1},{id:'b',label:'b =',ans:b,neg:1},{id:'h',label:'h =',ans:h,neg:1},{id:'c',label:'c =',ans:c,neg:1}],errs,steps,
+   hint:'x-Achse spiegeln: Minus vor das e. y-Achse spiegeln: x durch −x ersetzen. Nach rechts um d: x durch (x − d) ersetzen. Nach oben um c: + c hinten dran.',
+   g:{fn:x=>a*E(b*x+h)+c,fn2:E,x0:-5,x1:5,pts:[],line:c||0,hide:true,auto:1,ycap:9+Math.abs(c),cap:`Blau: g, rot gestrichelt: f(x) = eˣ.${c?' Die gestrichelte Linie ist die Asymptote y = '+fmt(c)+'.':''}`}};
+},
+kette(){
+  const a=pick([1,2,3,4,-2,0.5,5]),m=pick([2,3,-1,-2,0.5,-0.5,4]),x0=pick([-2,-1,1,2,3]),n=-m*x0,A=a*m,B=a*m*m;
+  const ex=`${ek(m)} ${n<0?'−':'+'} ${fmt(Math.abs(n))}`,eh=`e<sup>${ex}</sup>`;
+  const errs=[
+   {f:'A',v:a,m:`Die Kettenregel fehlt! Die innere Funktion ${ex} hat die Ableitung ${fmt(m)}. Dieser Faktor kommt dazu: A = ${fmt(a)} · ${sgn(m)} = ${fmt(A)}.`},
+   {f:'A',v:m,m:`Der Faktor ${fmt(a)} bleibt beim Ableiten stehen. Rechne ${fmt(a)} · ${sgn(m)} = ${fmt(A)}.`},
+   {f:'A',v:a*(m+n),m:`Die innere Ableitung von ${ex} ist nur ${fmt(m)}. Die Zahl ${fmt(n)} ist eine Konstante und fällt beim Ableiten weg.`},
+   {f:'A',v:a/m,m:`Du hast durch ${fmt(m)} geteilt, das macht man beim Integrieren. Beim Ableiten wird mit der inneren Ableitung malgenommen.`},
+   {f:'A',v:-A,m:`Vorzeichen! ${fmt(a)} · ${sgn(m)} = ${fmt(A)}.`},
+   {f:'B',v:A,m:`Beim zweiten Ableiten kommt die innere Ableitung ${fmt(m)} noch einmal dazu: B = ${fmt(A)} · ${sgn(m)} = ${fmt(B)}.`},
+   {f:'B',v:2*A,m:`Nicht mal 2, sondern noch einmal mal ${fmt(m)}: B = ${fmt(a)} · ${sgn(m)} · ${sgn(m)} = ${fmt(B)}.`},
+   {f:'B',v:-B,m:`Vorzeichen! Minus mal Minus ergibt Plus: ${sgn(m)} · ${sgn(m)} = ${fmt(m*m)}.`},
+   {f:'s',v:0,m:`An der Stelle x = ${x0} ist die Hochzahl 0. Und e<sup>0</sup> = 1, nicht 0! Also f′(${x0}) = ${fmt(A)} · 1.`},
+   {f:'s',v:A*Math.E,m:`Setze x = ${x0} in die Hochzahl ein: ${fmt(m)} · ${sgn(x0)} ${n<0?'−':'+'} ${fmt(Math.abs(n))} = 0. Und e<sup>0</sup> = 1, nicht e.`},
+   {f:'s',v:a,m:`Du hast f(${x0}) berechnet. Gefragt ist die Steigung, also f′(${x0}) = ${fmt(A)} · e<sup>0</sup>.`}];
+  return {text:`Gegeben ist <span class="f">f(x) = ${a===1?'':fmt(a)+' · '}${eh}</span>.<br>a) Bestimme f′(x) = A · ${eh} und f″(x) = B · ${eh}.<br>b) Bestimme die Steigung des Graphen an der Stelle x = ${x0}.`,
+   fields:[{id:'A',label:'a) A =',ans:A,neg:1},{id:'B',label:'a) B =',ans:B,neg:1},{id:'s',label:`b) f′(${x0}) =`,ans:A,neg:1}],errs,
+   steps:[`Kettenregel: äußere Funktion e<sup>(…)</sup>, innere Funktion ${ex} mit innerer Ableitung <b>${fmt(m)}</b>.`,
+    `f′(x) = ${fmt(a)} · ${sgn(m)} · ${eh} = <b>${fmt(A)}</b> · ${eh}.`,`Noch einmal ableiten, wieder kommt ${fmt(m)} dazu: f″(x) = ${fmt(A)} · ${sgn(m)} · ${eh} = <b>${fmt(B)}</b> · ${eh}.`,
+    `x = ${x0} einsetzen: Hochzahl ${fmt(m)} · ${sgn(x0)} ${n<0?'−':'+'} ${fmt(Math.abs(n))} = 0, also f′(${x0}) = ${fmt(A)} · e<sup>0</sup> = <b>${fmt(A)}</b>.`],
+   hint:'(e^(mx + n))′ = m · e^(mx + n). Die Konstante n fällt beim Nachdifferenzieren weg. Und e⁰ = 1.',
+   g:{fn:x=>a*E(m*x+n),fn2:x=>A*E(m*x+n),x0:x0-(Math.abs(m)>=2?0.8:2),x1:x0+(Math.abs(m)>=2?0.8:2),pts:[[x0,A]],hide:true,auto:1,ycap:Math.abs(A)*5+2,cap:'Blau: f, rot gestrichelt: f′.'}};
+},
+prod(){
+  const a=pick([1,-1,2]),b=ri(-3,3),c=ri(-4,4),k=pick([1,-1]),A=k*a,B=2*a+k*b,C=b+k*c;
+  const v=ee(k),u=poly([a,b,c]);
+  const errs=[
+   {f:'A',v:0,m:`Der Teil u · v′ fehlt. Nur dort entsteht ein x²: u · v′ = (${u}) · ${sgn(k)} · ${v}.`},
+   {f:'B',v:2*a,m:`Der Teil u · v′ = (${u}) · ${sgn(k)} · ${v} fehlt. Produktregel: (u · v)′ = u′ · v + u · v′.`},
+   {f:'C',v:b,m:`Der Teil u · v′ = (${u}) · ${sgn(k)} · ${v} fehlt. Produktregel: (u · v)′ = u′ · v + u · v′.`},
+   {f:'B',v:k*b,m:`Der Teil u′ · v fehlt. u′ = ${poly([2*a,b])} liefert noch ${fmt(2*a)}x${b?` und ${fmt(b)}`:''} dazu.`},
+   {f:'C',v:k*c,m:`Der Teil u′ · v fehlt. u′ = ${poly([2*a,b])} liefert noch ${fmt(b)} zum konstanten Teil dazu.`},
+   {f:'B',v:a+k*b,m:`Ableitung von ${fmt(a)}x² ist ${fmt(2*a)}x (Hochzahl 2 kommt nach vorne).`}];
+  if(k<0)errs.unshift({f:'A',v:a,m:`Bei v = e<sup>−x</sup> fehlt die innere Ableitung: v′ = −e<sup>−x</sup>. Deshalb bekommt u · v′ ein Minus.`},
+   {f:'B',v:2*a+b,m:`Bei v = e<sup>−x</sup> fehlt die innere Ableitung: v′ = −e<sup>−x</sup>.`},{f:'C',v:b+c,m:`Bei v = e<sup>−x</sup> fehlt die innere Ableitung: v′ = −e<sup>−x</sup>.`});
+  return {text:`Gegeben ist <span class="f">f(x) = (${u}) · ${v}</span>.<br>Bestimme die Ableitung in der Form <span class="f">f′(x) = (A·x² + B·x + C) · ${v}</span>.`,
+   fields:[{id:'A',label:'A =',ans:A,neg:1},{id:'B',label:'B =',ans:B,neg:1},{id:'C',label:'C =',ans:C,neg:1}],errs,
+   steps:[`u = ${u}, v = ${v}. Ableitungen: u′ = ${poly([2*a,b])}, v′ = ${k<0?'−':''}${v}${k<0?' (Kettenregel)':''}.`,
+    `Produktregel: f′(x) = u′ · v + u · v′ = (${poly([2*a,b])}) · ${v} ${k<0?'−':'+'} (${u}) · ${v}.`,
+    `${v} ausklammern: f′(x) = (${poly([2*a,b])} ${k<0?'−':'+'} (${u})) · ${v}.`,
+    `Zusammenfassen: f′(x) = (<b>${poly([A,B,C])}</b>) · ${v}, also A = ${fmt(A)}, B = ${fmt(B)}, C = ${fmt(C)}.`],
+   hint:`Produktregel: (u·v)′ = u′·v + u·v′. Hier u = ${u} und v = ${v}. Am Ende ${v} ausklammern und sortieren.`,
+   g:{fn:x=>(a*x*x+b*x+c)*E(k*x),fn2:x=>(A*x*x+B*x+C)*E(k*x),x0:k>0?-6:-2,x1:k>0?2:6,pts:[],hide:true,auto:1,ycap:15,cap:'Blau: f, rot gestrichelt: f′.'}};
+},
+kurv(){
+  const mode=pick(['n','e','w']);const two=()=>{let u=ri(-4,3),v=ri(-3,4);while(v<=u){u=ri(-4,3);v=ri(-3,4)}return[u,v]};
+  const pq=(p,q)=>{const D=p*p/4-q;return D<0?[]:[-p/2-Math.sqrt(D),-p/2+Math.sqrt(D)]};
+  let P,r,fs,what,steps,errs,hint,pts;
+  if(mode==='n'){r=two();P=[1,-(r[0]+r[1]),r[0]*r[1]]}
+  else if(mode==='e'){r=two();const be=-(r[0]+r[1])-2;P=[1,be,r[0]*r[1]-be]}
+  else{r=two();const be=-(r[0]+r[1])-4;P=[1,be,r[0]*r[1]-2-2*be]}
+  const [,b,c]=P,D1=[1,b+2,b+c],D2=[1,b+4,2+2*b+c],f=x=>(x*x+b*x+c)*E(x);
+  const pqStep=(Q,rr)=>`pq-Formel für ${poly(Q)} = 0: x = ${fmt(-Q[1]/2)} ± √(${fmt(Q[1]*Q[1]/4)} − ${sgn(Q[2])}) = ${fmt(-Q[1]/2)} ± ${fmt((rr[1]-rr[0])/2)}, also <b>x₁ = ${fmt(rr[0])}</b> und <b>x₂ = ${fmt(rr[1])}</b>.`;
+  const fp=`f′(x) = (2x ${b<0?'−':'+'} ${Math.abs(b)}) · eˣ + (${poly(P)}) · eˣ = (${poly(D1)}) · eˣ`;
+  const fpp=`f″(x) = (${poly(D2)}) · eˣ`;
+  const sign=[{f:'x1',v:-r[1],m:'Vorzeichenfehler in der pq-Formel: x = −p/2 ± √((p/2)² − q). Achte auf das Minus vor p/2.'},{f:'x2',v:-r[0],m:'Vorzeichenfehler in der pq-Formel: x = −p/2 ± √((p/2)² − q). Achte auf das Minus vor p/2.'},
+    {f:'x1',v:r[1],m:'Trage bei x₁ die kleinere und bei x₂ die größere Stelle ein.'}];
+  const other=(Q,txt)=>{const z=pq(Q[1],Q[2]);return z.length?[{f:'x1',v:z[0],m:txt},{f:'x2',v:z[1],m:txt}]:[]};
+  if(mode==='n'){
+    what='die Nullstellen';pts=r.map(x=>[x,0]);
+    errs=[...sign,...(r[0]&&r[1]?[{f:'x1',v:0,m:'eˣ ist nie 0, auch nicht bei x = 0 (e⁰ = 1). Die e-Funktion liefert keine Nullstelle.'},{f:'x2',v:0,m:'eˣ ist nie 0, auch nicht bei x = 0 (e⁰ = 1). Die e-Funktion liefert keine Nullstelle.'}]:[]),
+      ...other(D1,'Das sind die Nullstellen von f′ (Extremstellen). Gefragt sind die Nullstellen von f selbst: f(x) = 0.')];
+    steps=[`Satz vom Nullprodukt: f(x) = (${poly(P)}) · eˣ = 0, wenn ein Faktor 0 ist.`,`eˣ ist nie 0. Also muss ${poly(P)} = 0 sein.`,pqStep(P,r),`Probe: f(${fmt(r[0])}) = 0 ✓ und f(${fmt(r[1])}) = 0 ✓`];
+    hint='Satz vom Nullprodukt: eˣ ist nie 0, also nur die Klammer gleich 0 setzen und mit der pq-Formel lösen.';
+  }else if(mode==='e'){
+    what='die Extremstellen';pts=r.map(x=>[x,f(x)]);
+    errs=[...sign,...other(P,'Das sind die Nullstellen von f. Für Extremstellen brauchst du die Nullstellen von f′. Leite zuerst mit der Produktregel ab.'),
+      {f:'x1',v:-b/2,m:`Du hast nur u′ = 2x ${b<0?'−':'+'} ${Math.abs(b)} gleich 0 gesetzt. Produktregel: f′(x) = (u′ + u) · eˣ.`},{f:'x2',v:-b/2,m:`Du hast nur u′ gleich 0 gesetzt. Produktregel: f′(x) = (u′ + u) · eˣ.`},
+      {f:'t',c:1,m:`Prüfe den Vorzeichenwechsel von f′: Die Klammer ${poly(D1)} ist links von x₁ positiv und zwischen x₁ und x₂ negativ. f steigt erst und fällt dann: <b>Hochpunkt</b> bei x₁ (und Tiefpunkt bei x₂).`}];
+    steps=[`Produktregel mit u = ${poly(P)}, v = eˣ: ${fp}.`,`Satz vom Nullprodukt: eˣ ist nie 0, also ${poly(D1)} = 0.`,pqStep(D1,r),
+      `Vorzeichen von f′: + vor x₁, − zwischen x₁ und x₂, + nach x₂. Also bei x₁ = ${fmt(r[0])} ein <b>Hochpunkt</b>, bei x₂ = ${fmt(r[1])} ein Tiefpunkt. (Oder mit ${fpp}.)`];
+    hint='f′ mit der Produktregel bilden, eˣ ausklammern, dann Satz vom Nullprodukt und pq-Formel.';
+  }else{
+    what='die Wendestellen';pts=r.map(x=>[x,f(x)]);
+    errs=[...sign,...other(D1,'Das sind die Nullstellen von f′, also die Extremstellen. Für Wendestellen brauchst du f″ = 0.'),...other(P,'Das sind die Nullstellen von f. Für Wendestellen brauchst du f″ = 0.')];
+    steps=[`Erste Ableitung (Produktregel): ${fp}.`,`Noch einmal Produktregel: f″(x) = (2x ${b+2<0?'−':'+'} ${Math.abs(b+2)}) · eˣ + (${poly(D1)}) · eˣ = (${poly(D2)}) · eˣ.`,
+      `Satz vom Nullprodukt: eˣ ist nie 0, also ${poly(D2)} = 0.`,pqStep(D2,r),`An beiden Stellen wechselt f″ das Vorzeichen, es sind also wirklich Wendestellen.`];
+    hint='Zweimal mit der Produktregel ableiten: (u · eˣ)′ = (u′ + u) · eˣ. Dann f″(x) = 0 mit Satz vom Nullprodukt und pq-Formel.';
+  }
+  const fields=[{id:'x1',label:'kleinere Stelle x₁ =',ans:r[0],neg:1},{id:'x2',label:'größere Stelle x₂ =',ans:r[1],neg:1}];
+  if(mode==='e')fields.push({id:'t',label:'Bei x₁ liegt ein …',opts:['Hochpunkt','Tiefpunkt'],ans:0});
+  let mx=1;for(let i=0;i<=60;i++){const x=r[0]-1+(r[1]-r[0]+2)*i/60;mx=Math.max(mx,Math.abs(f(x)))}
+  return {text:`Gegeben ist <span class="f">f(x) = (${poly(P)}) · e<sup>x</sup></span>.<br>Bestimme ${what} von f.${mode==='e'?' Gib außerdem an, ob bei der kleineren Stelle ein Hoch- oder Tiefpunkt liegt.':''}`,
+   fields,errs,steps,hint,g:{fn:f,x0:r[0]-3,x1:r[1]+1.5,pts,hide:true,auto:1,ycap:mx*1.6,cap:mode==='n'?'Die Punkte sind die Nullstellen.':mode==='e'?'Die Punkte sind Hoch- und Tiefpunkt.':'Die Punkte sind die Wendepunkte: Dort ändert sich die Krümmung.'}};
+},
+aekx(){
+  const unk=pick(['y','a','k','x']),a=pick([2,3,5,10,50,200,0.5]);let k,x;do{k=pick([0.2,0.3,0.5,0.15,-0.4,-0.25,1.2,0.05]);x=pick([2,3,4,5,1.5,10])}while(Math.abs(k*x)>3.5||Math.abs(k*x)<0.3);
+  const y=rd(a*E(k*x),2),q=y/a;
+  const L=unk==='a'?'a':fmt(a),Ex=unk==='k'?`k·${fmt(x)}`:unk==='x'?ek(k):`${fmt(k)}·${fmt(x)}`,R=unk==='y'?'y':fmt(y);
+  let ans,tol,nk,errs,steps;
+  if(unk==='y'){ans=y;tol=0.006;nk=2;
+    errs=[{f:'v',v:E(k*x),m:`Der Faktor ${fmt(a)} fehlt: y = ${fmt(a)} · e<sup>${fmt(k*x)}</sup>.`},
+     {f:'v',v:a*E(k)*x,m:`Die ganze Hochzahl ist ${fmt(k)} · ${fmt(x)} = ${fmt(k*x)}. Rechne e<sup>${fmt(k*x)}</sup>, nicht e<sup>${fmt(k)}</sup> · ${fmt(x)}.`},
+     {f:'v',v:(a*Math.E)**(k*x),m:`Die Hochzahl gehört nur zum e, nicht zu ${fmt(a)}. Erst e<sup>${fmt(k*x)}</sup> ausrechnen, dann mal ${fmt(a)}.`},
+     {f:'v',v:a+E(k*x),m:`Zwischen ${fmt(a)} und e<sup>…</sup> steht ein Malpunkt, kein Plus.`}];
+    steps=[`Hochzahl ausrechnen: ${fmt(k)} · ${fmt(x)} = ${fmt(k*x)}.`,`e<sup>${fmt(k*x)}</sup> ≈ ${fmt(E(k*x),4)}.`,`y = ${fmt(a)} · ${fmt(E(k*x),4)} ≈ <b>${fmt(y,2)}</b>.`];}
+  else if(unk==='a'){ans=rd(y/E(k*x),2);tol=0.006;nk=2;
+    errs=[{f:'v',v:y*E(k*x),m:`Um a allein zu stellen, musst du durch e<sup>${fmt(k*x)}</sup> <b>teilen</b>, nicht malnehmen.`},
+     {f:'v',v:y-E(k*x),m:`a und e<sup>…</sup> sind malgenommen. Das Gegenteil ist Teilen, nicht Abziehen: a = ${fmt(y)} : e<sup>${fmt(k*x)}</sup>.`},
+     {f:'v',v:y/(E(k)*x),m:`Die ganze Hochzahl ist ${fmt(k*x)}: a = ${fmt(y)} : e<sup>${fmt(k*x)}</sup>.`},
+     {f:'v',v:ln(y)/(k*x),m:`Hier brauchst du keinen Logarithmus. a steht nicht in der Hochzahl, also einfach durch e<sup>${fmt(k*x)}</sup> teilen.`}];
+    steps=[`Hochzahl ausrechnen: ${fmt(k)} · ${fmt(x)} = ${fmt(k*x)}, also a · e<sup>${fmt(k*x)}</sup> = ${fmt(y)}.`,`Durch e<sup>${fmt(k*x)}</sup> teilen: a = ${fmt(y)} : ${fmt(E(k*x),4)} ≈ <b>${fmt(ans,2)}</b>.`];}
+  else{const kk=unk==='k',known=kk?x:k,sol=ln(q)/known;nk=kk?3:2;ans=rd(sol,nk);tol=kk?0.0006:0.006;
+    errs=[{f:'v',v:ln(q),m:`ln(${fmt(q,4)}) ist ${kk?'k · '+fmt(x):ek(k)}, noch nicht ${unk}. Teile noch durch ${fmt(known)}.`},
+     {f:'v',v:q/known,m:`Du hast den Logarithmus vergessen. ${unk} steht in der Hochzahl, deshalb brauchst du ln.`},
+     {f:'v',v:ln(y)/known,m:`Erst durch ${fmt(a)} teilen, dann logarithmieren: e<sup>${Ex}</sup> = ${fmt(y)} : ${fmt(a)}.`},
+     {f:'v',v:ln(q)*known,m:`Am Ende durch ${fmt(known)} <b>teilen</b>, nicht malnehmen.`},
+     {f:'v',v:Math.log10(q)/known,m:'Du hast log (Zehnerlogarithmus) benutzt. Bei e brauchst du ln.'},
+     {f:'v',v:ln(y-a)/known,m:`${fmt(a)} und e<sup>…</sup> sind malgenommen: durch ${fmt(a)} teilen, nicht ${fmt(a)} abziehen.`},
+     {f:'v',v:-sol,m:'Vorzeichen prüfen! ln einer Zahl kleiner als 1 ist negativ.'}];
+    steps=[`Durch ${fmt(a)} teilen: e<sup>${Ex}</sup> = ${fmt(y)} : ${fmt(a)} ≈ ${fmt(q,4)}.`,`ln auf beiden Seiten: ${kk?'k · '+fmt(x):ek(k)} = ln(${fmt(q,4)}) ≈ ${fmt(ln(q),4)}.`,
+     `Durch ${fmt(known)} teilen: ${unk} ≈ ${fmt(ln(q),4)} : ${sgn(known)} ≈ <b>${fmt(ans,nk)}</b>.`];}
+  return {text:`Berechne ${unk} aus der Gleichung (auf ${nk===3?'drei':'zwei'} Nachkommastellen runden):<br><span class="f">${L} · e<sup>${Ex}</sup> = ${R}</span>`,
+   fields:[{id:'v',label:`${unk} ≈`,ans,tol,neg:1}],errs,steps,
+   hint:unk==='y'?'Einfach einsetzen: erst die Hochzahl, dann e hoch …, dann mal a.':unk==='a'?'a ist mit e^(…) malgenommen. Also durch e^(…) teilen.':'Erst durch a teilen, dann ln auf beiden Seiten, dann durch die bekannte Zahl in der Hochzahl teilen.',
+   g:{fn:t=>a*E(k*t),x0:0,x1:Math.max(x,1)*1.5,pts:[[x,y]],line:y,hide:true,auto:1,cap:`Der Graph von ${fmt(a)} · e<sup>${fmt(k)}x</sup>. Der Punkt ist (x | y) aus der Aufgabe.`}};
+},
+model2(){
+  const C=pick([{s:'Eine Stadt hat heute {n0} Einwohner. Die Einwohnerzahl wächst jedes Jahr um {p} %.',u:'Jahre',g:1,n:[20000,50000,80000],p:[1.5,2,3,4],e:'Einwohner'},
+    {s:'Ein Guthaben von {n0} € wächst jedes Jahr um {p} %.',u:'Jahre',g:1,n:[1000,2500,5000],p:[2,3,4,5],e:'€'},
+    {s:'Eine Algenfläche von {n0} m² wächst jede Woche um {p} %.',u:'Wochen',g:1,n:[20,50,120],p:[10,15,20,25],e:'m²'},
+    {s:'Ein Auto im Wert von {n0} € verliert jedes Jahr {p} % seines Wertes.',u:'Jahre',g:0,n:[20000,30000,45000],p:[10,15,20],e:'€'},
+    {s:'Von einem radioaktiven Stoff sind anfangs {n0} mg vorhanden. Jeden Tag zerfallen {p} % der noch vorhandenen Menge.',u:'Tage',g:0,n:[200,500,800],p:[3,5,8,10],e:'mg'}]);
+  const n0=pick(C.n),p=pick(C.p),b=C.g?1+p/100:1-p/100,k=ln(b),kr=rd(k,4),T1=pick([3,5,8,10]),N1=Math.round(n0*E(k*T1)),fac=C.g?pick([1.5,2,3]):pick([0.5,0.4,0.25]),G=n0*fac,t=ln(fac)/k,tr=rd(t,1);
+  const errs=[
+   {f:'k',v:(C.g?1:-1)*p/100,m:`${fmt(p/100)} ist der Prozentsatz, nicht k. Pro ${C.u==='Wochen'?'Woche':C.u==='Tage'?'Tag':'Jahr'} wird mit b = ${fmt(b)} malgenommen, und es gilt e<sup>k</sup> = b. Also k = ln(${fmt(b)}).`},
+   {f:'k',v:b,m:`${fmt(b)} ist der Wachstumsfaktor b. Für die e-Form brauchst du k mit e<sup>k</sup> = ${fmt(b)}, also k = ln(${fmt(b)}).`},
+   {f:'k',v:ln(p),m:`Erst den Faktor bilden: b = 1 ${C.g?'+':'−'} ${fmt(p/100)} = ${fmt(b)}. Dann k = ln(${fmt(b)}).`},
+   {f:'k',v:-k,m:`Vorzeichen! ${C.g?'Bei Wachstum ist k positiv.':'Bei Abnahme ist k negativ, denn ln einer Zahl unter 1 ist negativ.'}`},
+   {f:'N',v:n0*E((C.g?1:-1)*p/100*T1),m:`Du hast mit k = ${fmt((C.g?1:-1)*p/100)} gerechnet. Richtig ist k = ln(${fmt(b)}) ≈ ${fmt(kr,4)}.`},
+   {f:'N',v:n0*(1+(C.g?1:-1)*p/100*T1),m:`Das wäre lineares Wachstum (jedes Mal derselbe Betrag). Hier wird jedes Mal mit ${fmt(b)} malgenommen: N(${T1}) = ${n0} · e<sup>${fmt(kr,4)}·${T1}</sup>.`},
+   {f:'N',v:n0*E(k)*T1,m:`Die ganze Hochzahl ist k · ${T1}: N(${T1}) = ${n0} · e<sup>${fmt(kr,4)}·${T1}</sup>.`},
+   {f:'t',v:ln(G)/k,m:`Erst durch N₀ = ${n0} teilen, dann logarithmieren: e<sup>k·t</sup> = ${fmt(G)} : ${n0} = ${fmt(fac)}.`},
+   {f:'t',v:fac/k,m:`Du hast den Logarithmus vergessen: k · t = ln(${fmt(fac)}).`},
+   {f:'t',v:ln(fac)*k,m:`Am Ende durch k teilen, nicht malnehmen: t = ln(${fmt(fac)}) : ${fmt(kr,4)}.`},
+   {f:'t',v:-t,m:'Eine Zeit ist positiv. Prüfe die Vorzeichen: Bei Abnahme sind ln(…) und k beide negativ.'}];
+  return {text:`${C.s.replace('{n0}',n0).replace('{p}',fmt(p))}<br>Der Bestand soll durch <span class="f">N(t) = N₀ · e<sup>k·t</sup></span> beschrieben werden (t in ${C.u}n).<br>a) Bestimme k (vier Nachkommastellen).<br>b) Berechne den Bestand nach ${T1} ${C.u}n (ganze Zahl).<br>c) Nach wie vielen ${C.u}n ist der Bestand auf ${fmt(G)} ${C.e} ${C.g?'gestiegen':'gesunken'}? (eine Nachkommastelle)`.replace(/Wochenn/g,'Wochen'),
+   fields:[{id:'k',label:'a) k ≈',ans:kr,tol:0.0006,neg:1},{id:'N',label:`b) N(${T1}) ≈`,ans:N1,tol:Math.max(1.01,N1*0.001),unit:C.e},{id:'t',label:'c) t ≈',ans:tr,tol:0.06,unit:C.u}],errs,
+   steps:[`Pro Schritt wird mit b = 1 ${C.g?'+':'−'} ${fmt(p/100)} = ${fmt(b)} malgenommen. In der e-Form gilt e<sup>k</sup> = ${fmt(b)}, also k = ln(${fmt(b)}) ≈ <b>${fmt(kr,4)}</b>.`,
+    `N(t) = ${n0} · e<sup>${fmt(kr,4)}·t</sup>.`,`N(${T1}) = ${n0} · e<sup>${fmt(k*T1,4)}</sup> ≈ <b>${N1}</b> ${C.e}.`,
+    `${n0} · e<sup>k·t</sup> = ${fmt(G)} → durch ${n0} teilen: e<sup>k·t</sup> = ${fmt(fac)} → ln: k · t = ln(${fmt(fac)}) → t = ln(${fmt(fac)}) : ${fmt(kr,4)} ≈ <b>${fmt(tr,1)}</b> ${C.u}.`],
+   hint:`Wachstumsfaktor b = 1 ${C.g?'+':'−'} p/100, dann k = ln(b). Für c) erst durch N₀ teilen, dann ln.`,
+   g:{fn:x=>n0*E(k*x),x0:0,x1:Math.max(T1,Math.ceil(t))+2,pts:[[T1,N1],[t,G]],line:G,hide:true,auto:1}};
 },
 calc(){
   const a=pick([2,3,4,5,10,0.5]),b=pick([2,3,0.5,10]);
@@ -434,7 +678,7 @@ log(){
    g:{a,b,x0:0,x1:Math.ceil(T*1.5)+1,pts:[[T,a*k]],line:a*k,hide:true}};
 }};
 
-let on=new Set((store.get('on12')||['abl','lneq','integ','model','extr','log']).filter(id=>GEN[id]));if(!on.size)on.add('abl');
+let on=new Set((store.get('onK2')||KLAUSUR).filter(id=>GEN[id]));if(!on.size)on.add('egrund');
 let stats=store.get('stats')||{};
 let plog=store.get('log')||[];let pushT=0;
 const TOOL='Lerntool Mathe',TOOLURL='https://annihab.github.io/Lerntool-Mathe/',DAYS=14;
@@ -492,6 +736,12 @@ let task=null,last=null,tries=0,done=false,nr=0;
 function renderTopics(){
   $('#topics').innerHTML=TOPICS.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${on.has(t.id)}">${t.name}<span class="lv">${t.lv}</span></button>`).join('');
 }
+function renderCheck(){
+  const face=(n,ok)=>n<4?['·','noch kaum geübt']:ok/n>=.8?['😊','sitzt']:ok/n>=.5?['😐','klappt teilweise']:['☹️','noch üben'];
+  $('#checkRows').innerHTML=CHECK.map(c=>{if(c.h)return `<h3>${c.h}</h3>`;
+    let n=0,ok=0;c.ids.forEach(id=>{const s=stats[id];if(s){n+=s.n;ok+=s.ok}});const[f,w]=face(n,ok);
+    return `<div class="ci"><span class="face" title="${w}" aria-label="${w}">${f}</span><div><p>${c.t}</p><small>${c.b}${n?` · ${ok} von ${n} richtig`:''}</small></div><button type="button" data-ids="${c.ids.join(',')}">Üben</button></div>`}).join('');
+}
 function renderStats(){
   const T=stats._t||{n:0,ok:0};
   $('#sOk').textContent=T.ok;$('#sN').textContent=T.n;$('#sSt').textContent=stats._s||0;
@@ -501,7 +751,7 @@ function renderStats(){
 function record(id,ok){
   const s=stats[id]||(stats[id]={n:0,ok:0}),T=stats._t||(stats._t={n:0,ok:0});
   s.n++;T.n++;if(ok){s.ok++;T.ok++;stats._s=(stats._s||0)+1}else stats._s=0;
-  store.set('stats',stats);renderStats();
+  store.set('stats',stats);renderStats();renderCheck();
   plog.push([Math.round(Date.now()/1000),id,ok?1:0]);if(plog.length>3000)plog.splice(0,plog.length-3000);store.set('log',plog);renderLog();
   clearTimeout(pushT);pushT=setTimeout(pushFlush,120000);
 }
@@ -554,7 +804,7 @@ function draw(){
   const g=task.g,show=!g.hide||done,lab=g.lab||done,m={l:48,r:16,t:16,b:32};
   const fn=g.fn||(x=>g.a*g.b**x),x0=g.x0,x1=g.x1;
   let top,bot=0;
-  if(g.auto){const v=g.pts.map(p=>p[1]);for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120;v.push(fn(x));if(g.fn2)v.push(g.fn2(x))}if(g.line)v.push(g.line);top=Math.max(...v,0.5);bot=Math.min(...v,0)}
+  if(g.auto){const v=g.pts.map(p=>p[1]);for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120;v.push(fn(x));if(g.fn2)v.push(g.fn2(x))}if(g.line)v.push(g.line);top=Math.max(...v,0.5);bot=Math.min(...v,0);if(g.ycap){top=Math.min(top,g.ycap);bot=Math.max(bot,-g.ycap)}}
   else{top=Math.max(...g.pts.map(p=>p[1]),g.a,g.line||0)}
   const rng=top-bot,st=nice(rng*1.15/(H<300?4:6)),ymax=Math.ceil((top+rng*.06)/st)*st,ymin=bot<0?Math.floor((bot-rng*.06)/st)*st:0;
   const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-ymin)/(ymax-ymin)*(H-m.t-m.b);
@@ -589,9 +839,14 @@ $('#next').addEventListener('click',newTask);
 $('#hintBtn').addEventListener('click',()=>$('#hint').classList.toggle('on'));
 $('#topics').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const id=bt.dataset.t;
   if(on.has(id)){if(on.size===1)return;on.delete(id)}else on.add(id);
-  store.set('on12',[...on]);renderTopics();if(!on.has(task.id)||on.size===1)newTask()});
-$('#reset').addEventListener('click',()=>{stats={};store.set('stats',stats);renderStats()});
-renderTopics();renderStats();newTask();
+  store.set('onK2',[...on]);renderTopics();if(!on.has(task.id)||on.size===1)newTask()});
+function practise(ids){on=new Set(ids);store.set('onK2',[...on]);renderTopics();newTask();$('main').scrollIntoView({behavior:'smooth'})}
+$('#checkRows').addEventListener('click',e=>{const bt=e.target.closest('button[data-ids]');if(bt)practise(bt.dataset.ids.split(','))});
+$('#reset').addEventListener('click',()=>{stats={};store.set('stats',stats);renderStats();renderCheck()});
+$('#allK').addEventListener('click',()=>practise(KLAUSUR));
+{const d=Math.round((new Date(2026,11,17)-new Date(new Date().toDateString()))/864e5);const el=$('#countdown');
+ if(d>1)el.textContent=`Klausur am Donnerstag, 17.12.: noch ${d} Tage.`;else if(d===1)el.textContent='Morgen ist die Klausur. Du schaffst das!';else if(d===0)el.textContent='Heute ist die Klausur. Viel Erfolg!';else el.hidden=true}
+renderTopics();renderStats();renderCheck();newTask();
 }
 </script>
 </body>
